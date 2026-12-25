@@ -140,6 +140,8 @@ public class Menu {
 	 int level = 0;
 	 int maxPoints = 0;
 	 int points = 0;
+	 int life = 100;
+	 int ammo = 0;
 	 try {
 		 String[] spl = str.split("/");
 		 for(int i = 0; i < spl.length; i++) {
@@ -157,19 +159,25 @@ public class Menu {
 			 case "Points":
 				 points = Integer.parseInt(spl2[1]);
 				 break;
+			 case "Life":
+				 life = Integer.parseInt(spl2[1]);
+				 break;
+			 case "Ammo":
+				 ammo = Integer.parseInt(spl2[1]);
+				 break;
 			 }
 		 }
 	 }catch(NumberFormatException e) {
 		 return false;
 	 }
-	 if(level < 1 || level > Game.MAX_LEVEL) {
+	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0 || ammo > Game.player.maxammo) {
 		 return false;
 	 }
 	 
 	 UI.maxPoints = maxPoints;
 	 UI.Points = points;
 	 Game.CUR_LEVEL = level;
-	 World.restartLevel("Map" + level + ".png");
+	 World.restartLevel("Map" + level + ".png", life, ammo);
 	 Game.gameStatus = "Run";
 	 pause = false;
 	 return true;

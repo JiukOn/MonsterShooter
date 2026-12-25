@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
 import com.jiukon.world.Camera;
+import com.jiukon.world.World;
 
 public class BShoot extends Entity{
 
@@ -26,7 +27,7 @@ public class BShoot extends Entity{
 		x+=dx*speed;
 		y+=dy*speed;
 		curlLife++;
-		if(curlLife == Life) {
+		if(curlLife == Life || World.hitsWall(this.getX(), this.getY(), width, height)) {
 			
 			Game.shoots.remove(this);
 			

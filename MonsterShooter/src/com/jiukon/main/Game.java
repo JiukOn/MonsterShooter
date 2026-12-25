@@ -50,6 +50,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public static final int MAX_LEVEL = 11;
     private static final int BOSS_MIN_POINTS = 7000;
     public static int levelPoints = 0;
+    public static int levelLife = 100;
+    public static int levelAmmo = 0;
    
     private Thread thread;
     private BufferedImage image;
@@ -158,8 +160,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			
 			if(this.saveGame) {
 				this.saveGame = false;
-				String[] opt1 = {"Map","Score","Points"};
-				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints};
+				String[] opt1 = {"Map","Score","Points","Life","Ammo"};
+				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo};
 				Menu.saveGame(opt1,opt2,10);
 				
 			}
@@ -169,7 +171,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 e.tick();
 	    }
 	 
-	 for(int i = 0; i < shoots.size(); i++) {
+	 for(int i = shoots.size() - 1; i >= 0; i--) {
 		 shoots.get(i).tick();
 	     }
 	 
@@ -184,7 +186,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			 CUR_LEVEL = 1;
 		    }
 		 String newWorld = "Map" + CUR_LEVEL + ".png";
-		 World.restartLevel(newWorld);
+		 World.nextLevel(newWorld);
 	      }
 		}else if(gameStatus == "Game Over") {
 			UI.Points = 0;

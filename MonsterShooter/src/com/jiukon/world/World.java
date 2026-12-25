@@ -195,6 +195,18 @@ public class World {
 				(tiles[ x4 + (y4 * World.WIDTH)] instanceof TileWall));
 	}
 
+	public static boolean hitsWall(int x, int y, int width, int height) {
+		return isWall(x, y) || isWall(x + width - 1, y) || 
+				isWall(x, y + height - 1) || isWall(x + width - 1, y + height - 1);
+	}
+	
+	private static boolean isWall(int x, int y) {
+		if(x < 0 || y < 0 || x >= WIDTH * TILES_SIZE || y >= HEIGHT * TILES_SIZE) {
+			return true;
+		}
+		return tiles[(x / TILES_SIZE) + ((y / TILES_SIZE) * WIDTH)] instanceof TileWall;
+	}
+
 	public void render(Graphics g) {
 
 		int xstart = Camera.x >> 4;
@@ -216,7 +228,16 @@ public class World {
 		}
 	}
 	
+	public static void nextLevel(String level) {
+		int life = (int) Math.ceil((Game.player.life + Game.player.maxlife) / 2);
+		restartLevel(level, life, Game.player.maxammo);
+	}
+	
 	public static void restartLevel(String level) {
+		restartLevel(level, 100, 0);
+	}
+	
+	public static void restartLevel(String level, int life, int ammo) {
 		Game.entities = new ArrayList<Entity>();
 		Game.enemies = new ArrayList<Enemy1>();
 		Game.enemies2 = new ArrayList<Enemy2>();
@@ -230,7 +251,11 @@ public class World {
 		Game.player.left = oldPlayer.left;
 		Game.player.up = oldPlayer.up;
 		Game.player.down = oldPlayer.down;
+		Game.player.life = life;
+		Game.player.ammo = ammo;
 		Game.levelPoints = UI.Points;
+		Game.levelLife = life;
+		Game.levelAmmo = ammo;
 		Game.entities.add(Game.player);
     	Game.world = new World("/" + level);
      	return;
