@@ -32,10 +32,10 @@ public class Enemy3 extends Entity {
 		super(x, y, height, width, sprite);
 		 
 		Enemy3spr = new BufferedImage [2];
-		Enemy3spr [0] = Game.spritesheet.getSprite(0, 160, 16, 16);
-		Enemy3spr [1] = Game.spritesheet.getSprite(16, 160, 16, 16);
+		Enemy3spr [0] = Game.spritesheet.getSprite(0, 240, SIZE, SIZE);
+		Enemy3spr [1] = Game.spritesheet.getSprite(0, 288, SIZE, SIZE);
 		
-		Enemy3Damagespr = Game.spritesheet.getSprite(32, 160, 16, 16);
+		Enemy3Damagespr = Game.spritesheet.getSprite(0, 336, SIZE, SIZE);
 		
 		setMask(1, 3, 46, 42);
 	}
@@ -150,9 +150,9 @@ public class Enemy3 extends Entity {
 	}
 		public void render(Graphics g) {
 			if(!isDamage) {
-			g.drawImage(Enemy3spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, SIZE, SIZE, null);
+			g.drawImage(Enemy3spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
 			}else {
-				g.drawImage(Enemy3Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, SIZE, SIZE, null);
+				g.drawImage(Enemy3Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
 			}
 			
 			//vizualizar bloco de colisão
