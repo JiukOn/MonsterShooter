@@ -52,9 +52,16 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public boolean gameoverMessage = false;
     public int gameoverFrames = 0;
     
+    private static final int MESSAGE_TICKS = 120;
+    private static final int MAX_PENDING_TICKS = 5;
+    private static final int IDLE_RENDER_TICKS = 3;
+    private String message = "";
+    private int messageTicks = 0;
+    private int idleTicks = 0;
+    
     public static int CUR_LEVEL = 1;
     public static final int MAX_LEVEL = 20;
-    public static final int BOSS_MIN_POINTS = 26000;
+    public static final int BOSS_MIN_POINTS = 28500;
     public static int levelPoints = 0;
     public static int levelLife = 100;
     public static int levelAmmo = 0;
@@ -135,6 +142,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	
     	//menu
     	menu = new Menu();
+    	Menu.loadRecord();
      	
     }
     
@@ -178,8 +186,13 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 				this.saveGame = false;
 				String[] opt1 = {"Map","Score","Points","Life","Ammo"};
 				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo};
-				Menu.saveGame(opt1,opt2,10);
+				boolean saved = Menu.saveGame(opt1,opt2,10);
+				message = saved ? "Game saved - Level " + CUR_LEVEL : "Could not save the game";
+				messageTicks = MESSAGE_TICKS;
 				
+			}
+			if(messageTicks > 0) {
+				messageTicks--;
 			}
 			restartGame = false;
 	 for(int i = 0; i < entities.size(); i++) {
@@ -192,6 +205,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	     }
 	 
 	 if(enemies.size() == 0 && enemies2.size() == 0 && enemies3.size() == 0 && enemies4.size() == 0 && enemies5.size() == 0 && enemies6.size() == 0 && enemies7.size() == 0 ) {
+		 Menu.updateRecord();
 		 CUR_LEVEL ++;
 		 if(CUR_LEVEL == MAX_LEVEL) {
 			    if(UI.Points < BOSS_MIN_POINTS) {
@@ -268,6 +282,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			 }
 		}else if(gameStatus == "Menu") {
 			menu.render(g);
+		}else {
+			renderMessages(g);
 		}
 		
 		Graphics2D window = (Graphics2D) bs.getDrawGraphics();
@@ -275,6 +291,30 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		window.drawImage(crt.apply(screen),0,0,null);
 		window.dispose();
 		bs.show();
+	}
+	
+	private void renderMessages(Graphics g) {
+		g.setFont(OldBrothers.deriveFont(30f));
+		if(messageTicks > 0) {
+			renderBand(g, 125, message);
+		}
+		if(CUR_LEVEL == 1 && player.getWeaponSprite() == null) {
+			renderBand(g, 35, "WASD / Arrows to move", "Grab a weapon, click to shoot");
+		}
+	}
+	
+	private void renderBand(Graphics g, int y, String... lines) {
+		int width = 0;
+		for(String line : lines) {
+			width = Math.max(width, Menu.textWidth(g, line));
+		}
+		int x = Width*Scale - 40 - width;
+		g.setColor(new Color(28, 8, 38, 215));
+		g.fillRect(x - 20, y, width + 40, lines.length * 36 + 16);
+		g.setColor(new Color(241, 224, 255));
+		for(int i = 0; i < lines.length; i++) {
+			Menu.drawText(g, lines[i], x + (width - Menu.textWidth(g, lines[i])) / 2, y + 34 + i * 36);
+		}
 	}
 	
 	public void run() {
@@ -293,10 +333,23 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			lastTime = now;
 
 			if (delta >= 1) {
-				tick();
-				render();
+				delta = Math.min(delta, MAX_PENDING_TICKS);
+				while (delta >= 1) {
+					tick();
+					idleTicks++;
+					delta--;
+				}
+				if (gameStatus == "Run" || idleTicks >= IDLE_RENDER_TICKS) {
+					idleTicks = 0;
+					render();
+				}
 				//frames++;
-				delta--;
+			} else {
+				try {
+					Thread.sleep(1);
+				} catch (InterruptedException e) {
+					e.printStackTrace();
+				}
 			}
 
 			if (System.currentTimeMillis() - timer >= 1000) {

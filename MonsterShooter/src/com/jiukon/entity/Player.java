@@ -3,8 +3,8 @@ package com.jiukon.entity;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
-import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
+import com.jiukon.main.Menu;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
 
@@ -181,9 +181,7 @@ public void tick() {
 	if (life <= 0) {
  	//game over
 		life = 0;
-		if(UI.Points > UI.maxPoints) {
-		   UI.maxPoints =UI.Points;
-		}
+		Menu.updateRecord();
 		Game.gameStatus = "Game Over";
 	}
 updateCamera();
