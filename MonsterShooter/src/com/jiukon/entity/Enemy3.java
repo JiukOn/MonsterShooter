@@ -16,7 +16,7 @@ public class Enemy3 extends Entity {
 	
 	private double speed = 0.3;
 
-	private int maskx = 4 , masky = 8, maskw = 40, maskh = 37;
+	private int maskx = 4 , masky = 8, maskw = 40, maskh = 35;
 	
 	public int Enemy3Life = 20;
 	//public static int Dano = 5;
