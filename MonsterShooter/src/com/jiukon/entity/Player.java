@@ -181,6 +181,19 @@ updateCamera();
 
 }
 
+public BufferedImage getWeaponSprite() {
+	if(hasGun4) {
+		return Entity.WEAPON4_EN;
+	}else if(hasGun3) {
+		return Entity.WEAPON3_EN;
+	}else if(hasGun2) {
+		return Entity.WEAPON2_EN;
+	}else if(hasGun) {
+		return Entity.WEAPON1_EN;
+	}
+	return null;
+}
+
 private void ShotVerify() {
 	if(hasGun) {
 		shot = 1;

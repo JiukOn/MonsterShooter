@@ -48,7 +48,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     
     public static int CUR_LEVEL = 1;
     public static final int MAX_LEVEL = 11;
-    private static final int BOSS_MIN_POINTS = 9000;
+    public static final int BOSS_MIN_POINTS = 9000;
     public static int levelPoints = 0;
     public static int levelLife = 100;
     public static int levelAmmo = 0;
@@ -87,7 +87,6 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	initFrame();
     	
     	//instances
-    	ui = new UI();
     	image = new BufferedImage(Width, Height,BufferedImage.TYPE_INT_RGB);
     	entities = new ArrayList<Entity>();
       	enemies = new ArrayList<Enemy1>();
@@ -96,6 +95,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
       	enemies4= new ArrayList<Enemy4>();
       	shoots = new ArrayList<BShoot>();
     	spritesheet = new Spritesheet("/SpriteSheet.png");
+    	ui = new UI();
     	player= new Player (0,0,16,16,spritesheet.getSprite(0,16,16,16));
     	entities.add(player);
     	world = new World("/Map1.png");
@@ -245,6 +245,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			g.drawString("Game Over",(Width *Scale - 240) / 2, (Height*Scale - 30) / 2);
 			g.setFont(new Font("arial", Font.BOLD,20));
 			g.setColor(new Color(225, 191, 255,230));
+			String record = "Record: " + UI.maxPoints;
+			g.drawString(record,(Width *Scale - g.getFontMetrics().stringWidth(record)) / 2, (Height*Scale + 100) / 2);
 			 if(gameoverMessage) {
 			g.drawString("Press SPACE to restart",(Width *Scale - 230) / 2, (Height*Scale + 30) / 2);
 			 }
