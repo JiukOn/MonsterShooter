@@ -7,6 +7,8 @@ import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
@@ -29,6 +31,7 @@ import com.jiukon.entity.Enemy4;
 import com.jiukon.entity.Enemy5;
 import com.jiukon.entity.Entity;
 import com.jiukon.entity.Player;
+import com.jiukon.graficos.CrtScreen;
 import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.world.World;
@@ -56,6 +59,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
    
     private Thread thread;
     private BufferedImage image;
+    private BufferedImage screen;
+    private CrtScreen crt;
    
     public static Spritesheet spritesheet;
 
@@ -90,6 +95,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	
     	//instances
     	image = new BufferedImage(Width, Height,BufferedImage.TYPE_INT_RGB);
+    	screen = new BufferedImage(Width*Scale, Height*Scale,BufferedImage.TYPE_INT_RGB);
+    	crt = new CrtScreen(Width, Height, Scale);
     	entities = new ArrayList<Entity>();
       	enemies = new ArrayList<Enemy1>();
       	enemies2 = new ArrayList<Enemy2>();
@@ -236,7 +243,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 }
 		 
 	  ui.render(g);
-		g = bs.getDrawGraphics();
+		g = screen.getGraphics();
 		g.drawImage(image,0,0,Width*Scale,Height*Scale,null);
 		
 		if(gameStatus == "Game Over") {
@@ -257,6 +264,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			menu.render(g);
 		}
 		
+		Graphics2D window = (Graphics2D) bs.getDrawGraphics();
+		window.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+		window.drawImage(crt.apply(screen),0,0,null);
+		window.dispose();
 		bs.show();
 	}
 	
@@ -374,8 +385,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 
 	public void mousePressed(MouseEvent e) {
 	if(gameStatus == "Run") {
-	player.mx = (e.getX() / Scale);
-	player.my = (e.getY() / Scale);
+	Point target = crt.toGame(e.getX(), e.getY());
+	player.mx = target.x;
+	player.my = target.y;
 	player.MouseShoot = true;
 	}
 	
