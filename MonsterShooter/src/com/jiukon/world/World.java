@@ -61,7 +61,8 @@ public class World {
 
 					} else if (pixelV == 0xFFff0000) {
 						// wall
-						tiles[xx + (yy * WIDTH)] = new TileWall(xx * 16, yy * 16, theme.wall);
+						boolean wallAbove = yy > 0 && pixels[xx + ((yy - 1) * WIDTH)] == 0xFFff0000;
+						tiles[xx + (yy * WIDTH)] = new TileWall(xx * 16, yy * 16, theme.wallAt(xx, yy, wallAbove));
 
 					} else if (pixelV == 0xFFa600ff) {
 						// player
