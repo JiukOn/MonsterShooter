@@ -10,6 +10,11 @@ import com.jiukon.world.Camera;
 public class Entity {
 	
 	public static BufferedImage LIFE_EN = Game.spritesheet.getSprite(48, 0, 16, 16);
+	public static BufferedImage LIFE2_EN = Game.spritesheet.getSprite(0, 592, 16, 16);
+	public static BufferedImage LIFE3_EN = Game.spritesheet.getSprite(32, 592, 16, 16);
+	public static BufferedImage LIFE4_EN = Game.spritesheet.getSprite(0, 608, 16, 16);
+	public static BufferedImage LIFE5_EN = Game.spritesheet.getSprite(32, 608, 16, 16);
+	public static BufferedImage LIFE6_EN = Game.spritesheet.getSprite(0, 624, 16, 16);
 	
 	public static BufferedImage WEAPON1_EN = Game.spritesheet.getSprite(0, 32, 16, 16);
 	public static BufferedImage RIGHT_GUN1 = Game.spritesheet.getSprite(0,80,16,16);
@@ -54,6 +59,11 @@ public class Entity {
 	public static BufferedImage LEFT_GUN7Damage = Game.spritesheet.getSprite(48, 560,16,16);
 	
 	public static BufferedImage BULLET_EN = Game.spritesheet.getSprite(16, 32, 16, 16);
+	public static BufferedImage BULLET2_EN = Game.spritesheet.getSprite(16, 592, 16, 16);
+	public static BufferedImage BULLET3_EN = Game.spritesheet.getSprite(48, 592, 16, 16);
+	public static BufferedImage BULLET4_EN = Game.spritesheet.getSprite(16, 608, 16, 16);
+	public static BufferedImage BULLET5_EN = Game.spritesheet.getSprite(48, 608, 16, 16);
+	public static BufferedImage BULLET6_EN = Game.spritesheet.getSprite(16, 624, 16, 16);
 	
 	public static BufferedImage ENEMY1_EN = Game.spritesheet.getSprite(32, 32, 16, 16);
 	public static BufferedImage ENEMY2_EN = Game.spritesheet.getSprite(32, 112, 16, 16);

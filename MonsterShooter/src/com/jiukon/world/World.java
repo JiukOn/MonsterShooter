@@ -115,12 +115,12 @@ public class World {
 						
 					}else if (pixelV == 0xFF00ff00) {
 						//life
-						Life lpack = new Life(xx*16,yy*16,16,16,Entity.LIFE_EN);
+						Life lpack = new Life(xx*16,yy*16,16,16,theme.life);
 						Game.entities.add(lpack);
 						
 					}else if(pixelV == 0xFFffffff) {
 						//bullet
-						Game.entities.add(new Bullet(xx*16,yy*16,16,16,Entity.BULLET_EN));
+						Game.entities.add(new Bullet(xx*16,yy*16,16,16,theme.bullet));
 						
 					}else if(pixelV == 0xFFffff00) {
 						//weapon
