@@ -7,7 +7,7 @@ import com.jiukon.entity.Entity;
 
 public enum Theme {
 
-	PURPLE(6, Tile.TILE_FLOOR, Tile.TILE_WALL, Entity.TILE_DECO3, Entity.TILE_DECO4),
+	PURPLE(6, Tile.TILE_FLOOR, Tile.TILE_WALL, Entity.TILE_DECO3, Entity.TILE_DECO4, Tile.TILE_WALL_TOP, Tile.TILE_WALL_TOP2),
 	YELLOW(3, Tile.TILE_FLOOR5, Tile.TILE_WALL5, Entity.TILE_DECO9, Entity.TILE_DECO10) {
 		@Override
 		public BufferedImage wallAt(int x, int y, boolean wallAbove) {
@@ -25,7 +25,7 @@ public enum Theme {
 			return SHOT_OUTLINE;
 		}
 	},
-	BLUE(4, Tile.TILE_FLOOR2, Tile.TILE_WALL2, Entity.TILE_DECO5, Entity.TILE_DECO6),
+	BLUE(4, Tile.TILE_FLOOR2, Tile.TILE_WALL2, Entity.TILE_DECO5, Entity.TILE_DECO6, Tile.TILE_WALL2_TOP, Tile.TILE_WALL2_TOP2),
 	SALMON(4, Tile.TILE_FLOOR4, Tile.TILE_WALL4, Entity.TILE_DECO7, Entity.TILE_DECO8) {
 		@Override
 		public BufferedImage wallAt(int x, int y, boolean wallAbove) {
@@ -36,7 +36,7 @@ public enum Theme {
 			return pick < 5 ? wall : Tile.TILE_WALL4_TOP2;
 		}
 	},
-	GREEN(1, Tile.TILE_FLOOR3, Tile.TILE_WALL3, Entity.TILE_DECO, Entity.TILE_DECO2);
+	GREEN(1, Tile.TILE_FLOOR3, Tile.TILE_WALL3, Entity.TILE_DECO, Entity.TILE_DECO2, Tile.TILE_WALL3_TOP, Tile.TILE_WALL3_TOP2);
 
 	private static final Color SHOT_OUTLINE = new Color(65, 45, 27);
 
@@ -45,17 +45,30 @@ public enum Theme {
 	public final BufferedImage wall;
 	public final BufferedImage deco1;
 	public final BufferedImage deco2;
+	private final BufferedImage wallTop;
+	private final BufferedImage wallTop2;
 
 	private Theme(int levels, BufferedImage floor, BufferedImage wall, BufferedImage deco1, BufferedImage deco2) {
+		this(levels, floor, wall, deco1, deco2, wall, wall);
+	}
+
+	private Theme(int levels, BufferedImage floor, BufferedImage wall, BufferedImage deco1, BufferedImage deco2, 
+			BufferedImage wallTop, BufferedImage wallTop2) {
 		this.levels = levels;
 		this.floor = floor;
 		this.wall = wall;
 		this.deco1 = deco1;
 		this.deco2 = deco2;
+		this.wallTop = wallTop;
+		this.wallTop2 = wallTop2;
 	}
 
 	public BufferedImage wallAt(int x, int y, boolean wallAbove) {
-		return wall;
+		if(wallAbove) {
+			return wall;
+		}
+		int pick = (Math.min(x, World.WIDTH - 1 - x) * 7 + y * 3) % 10;
+		return pick < 5 ? wallTop : wallTop2;
 	}
 
 	public Color shotOutline() {

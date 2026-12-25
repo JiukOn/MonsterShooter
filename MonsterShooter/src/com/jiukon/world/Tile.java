@@ -13,8 +13,14 @@ public class Tile {
 	public static BufferedImage TILE_FLOOR4 = Game.spritesheet.getSprite(0,384,16,16);
 	
 	public static BufferedImage TILE_WALL = Game.spritesheet.getSprite(32,0,16,16);
+	public static BufferedImage TILE_WALL_TOP = Game.spritesheet.getSprite(48,240,16,16);
+	public static BufferedImage TILE_WALL_TOP2 = Game.spritesheet.getSprite(48,256,16,16);
 	public static BufferedImage TILE_WALL2 = Game.spritesheet.getSprite(16,112,16,16);
+	public static BufferedImage TILE_WALL2_TOP = Game.spritesheet.getSprite(48,272,16,16);
+	public static BufferedImage TILE_WALL2_TOP2 = Game.spritesheet.getSprite(48,288,16,16);
 	public static BufferedImage TILE_WALL3 = Game.spritesheet.getSprite(32,144,16,16);
+	public static BufferedImage TILE_WALL3_TOP = Game.spritesheet.getSprite(48,304,16,16);
+	public static BufferedImage TILE_WALL3_TOP2 = Game.spritesheet.getSprite(48,320,16,16);
 	public static BufferedImage TILE_WALL4 = Game.spritesheet.getSprite(16,384,16,16);
 	public static BufferedImage TILE_WALL4_TOP2 = Game.spritesheet.getSprite(0,432,16,16);
 	public static BufferedImage TILE_WALL4_PLAIN = Game.spritesheet.getSprite(16,432,16,16);
