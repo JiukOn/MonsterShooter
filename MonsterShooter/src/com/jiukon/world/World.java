@@ -41,6 +41,8 @@ public class World {
 			HEIGHT = map.getHeight();
 			tiles = new Tile[map.getWidth() * map.getHeight()];
 
+			Enemy3 boss = null;
+
 			map.getRGB(0, 0, map.getWidth(), map.getHeight(), pixels, 0, map.getWidth());
 
 			for (int xx = 0; xx < map.getWidth(); xx++) {
@@ -133,9 +135,9 @@ public class World {
 						
 					}else if(pixelV == 0xFF6900FF) {
 						//enemy3/boss
-						Enemy3 en = new Enemy3(xx*16,yy*16,16,16,Entity.ENEMY3_EN);
-						Game.entities.add(en);
-						Game.enemies3.add(en);
+						int offset = (Enemy3.SIZE - TILES_SIZE) / 2;
+						boss = new Enemy3(xx*16 - offset,yy*16 - offset,Enemy3.SIZE,Enemy3.SIZE,Entity.ENEMY3_EN);
+						Game.enemies3.add(boss);
 						
 					}else if(pixelV == 0xFFFF0092) {
 						//enemy4
@@ -171,6 +173,9 @@ public class World {
 					}
 				}
 			}
+			if(boss != null) {
+				Game.entities.add(boss);
+			}
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -193,6 +198,17 @@ public class World {
 				(tiles[ x2 + (y2 * World.WIDTH)] instanceof TileWall) || 
 				(tiles[ x3 + (y3 * World.WIDTH)] instanceof TileWall) || 
 				(tiles[ x4 + (y4 * World.WIDTH)] instanceof TileWall));
+	}
+
+	public static boolean isfree(int x, int y, int width, int height) {
+		for(int xx = x; xx < x + width + TILES_SIZE - 1; xx += TILES_SIZE) {
+			for(int yy = y; yy < y + height + TILES_SIZE - 1; yy += TILES_SIZE) {
+				if(isWall(Math.min(xx, x + width - 1), Math.min(yy, y + height - 1))) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	public static boolean hitsWall(int x, int y, int width, int height) {
