@@ -48,7 +48,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     
     public static int CUR_LEVEL = 1;
     public static final int MAX_LEVEL = 11;
-    private static final int BOSS_MIN_POINTS = 7000;
+    private static final int BOSS_MIN_POINTS = 8500;
     public static int levelPoints = 0;
     public static int levelLife = 100;
     public static int levelAmmo = 0;
