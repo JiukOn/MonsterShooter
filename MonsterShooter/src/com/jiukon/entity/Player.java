@@ -43,6 +43,8 @@ public class Player extends Entity {
 	public boolean hasGun5 = false;
 
 	public boolean hasGun6 = false;
+
+	public boolean hasGun7 = false;
 	
 	public boolean Shoot = false, MouseShoot = false;
 	public int mx,my;
@@ -110,13 +112,14 @@ public void tick() {
 	this.checkGun4C();
 	this.checkGun5C();
 	this.checkGun6C();
+	this.checkGun7C();
 	
 	this.GunVerify();
     this.ShotVerify();
 	
 	if(MouseShoot) {	
 		MouseShoot = false;
-		if(hasGun && ammo > 0 || hasGun2 && ammo > 0 || hasGun3 && ammo > 1 || hasGun4 && ammo > 4 || hasGun5 && ammo > 1 || hasGun6 && ammo > 1) {
+		if(hasGun && ammo > 0 || hasGun2 && ammo > 0 || hasGun3 && ammo > 1 || hasGun4 && ammo > 4 || hasGun5 && ammo > 1 || hasGun6 && ammo > 1 || hasGun7 && ammo > 0) {
 		ammo-=shot;
 		//Criar bala e atirar!
 
@@ -145,7 +148,7 @@ public void tick() {
 	
 	if(Shoot) {
 		Shoot = false;
-		if(hasGun && ammo > 0 || hasGun2 && ammo > 0 || hasGun3 && ammo > 1 || hasGun4 && ammo > 4 || hasGun5 && ammo > 1 || hasGun6 && ammo > 1) {
+		if(hasGun && ammo > 0 || hasGun2 && ammo > 0 || hasGun3 && ammo > 1 || hasGun4 && ammo > 4 || hasGun5 && ammo > 1 || hasGun6 && ammo > 1 || hasGun7 && ammo > 0) {
 			
 		ammo-=shot;
 		//Criar bala e atirar
@@ -196,6 +199,8 @@ public BufferedImage getWeaponSprite() {
 		return Entity.WEAPON3_EN;
 	}else if(hasGun6) {
 		return Entity.WEAPON6_EN;
+	}else if(hasGun7) {
+		return Entity.WEAPON7_EN;
 	}else if(hasGun2) {
 		return Entity.WEAPON2_EN;
 	}else if(hasGun) {
@@ -223,6 +228,9 @@ private void ShotVerify() {
 		}else if(hasGun6) {
 			shot = 2;
 			shotsize = 5;
+		}else if(hasGun7) {
+			shot = 1;
+			shotsize = 5;
 		}
 }
 
@@ -237,6 +245,8 @@ Dano = 5;
 Dano = 4;
 	}else if(hasGun6){
 Dano = 3;
+	}else if(hasGun7){
+Dano = 3;
 	}
 }
 
@@ -245,9 +255,16 @@ if(hasGun4) {
 	 hasGun = false;
 	 hasGun2 = false;
 	 hasGun3 = false;
+	 hasGun7 = false;
 	 hasGun5 = false;
 	 hasGun6 = false;
 }else if(hasGun5){
+	 hasGun = false;
+	 hasGun2 = false;
+	 hasGun3 = false;
+	 hasGun7 = false;
+	 hasGun6 = false;
+}else if(hasGun7){
 	 hasGun = false;
 	 hasGun2 = false;
 	 hasGun3 = false;
@@ -391,6 +408,20 @@ private void checkGun6C() {
 	}
 }
 
+private void checkGun7C() {
+	for(int i = 0; i < Game.entities.size(); i++) {
+		Entity atual7 = Game.entities.get(i);
+		if(atual7 instanceof Weapon7) {
+			if(Entity.isColliding(this, atual7)) {
+			hasGun7 = true;
+			 
+			 Game.entities.remove(atual7);
+			 return;
+			}
+		}
+	}
+}
+
 public void render(Graphics g) {
 	int GunDistanceX = 10;
 	int GunDistanceY = 2;
@@ -410,6 +441,8 @@ public void render(Graphics g) {
 		  g.drawImage(Entity.RIGHT_GUN5,this.getX()  - Camera.x + GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 	  }else if(hasGun6) {
 		  g.drawImage(Entity.RIGHT_GUN6,this.getX()  - Camera.x + GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
+	  }else if(hasGun7) {
+		  g.drawImage(Entity.RIGHT_GUN7,this.getX()  - Camera.x + GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 	  }
 	    }else if (dir == left_dir) {
 		g.drawImage(leftPlayer[index],this.getX() - Camera.x  ,this.getY() - Camera.y, null);
@@ -426,6 +459,8 @@ public void render(Graphics g) {
 			 g.drawImage(Entity.LEFT_GUN5,this.getX()  - Camera.x - GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 		 }else if(hasGun6) {
 			 g.drawImage(Entity.LEFT_GUN6,this.getX()  - Camera.x - GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
+		 }else if(hasGun7) {
+			 g.drawImage(Entity.LEFT_GUN7,this.getX()  - Camera.x - GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 		 }
 	    }
 	}else {
@@ -444,6 +479,8 @@ public void render(Graphics g) {
 					 g.drawImage(Entity.RIGHT_GUN5Damage,this.getX()  - Camera.x + GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 				 }else if(hasGun6) {
 					 g.drawImage(Entity.RIGHT_GUN6Damage,this.getX()  - Camera.x + GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
+				 }else if(hasGun7) {
+					 g.drawImage(Entity.RIGHT_GUN7Damage,this.getX()  - Camera.x + GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 				 }
 			    }else if (dir == left_dir) {
 				g.drawImage(leftDamage,this.getX() - Camera.x ,this.getY() - Camera.y, null);
@@ -459,6 +496,8 @@ public void render(Graphics g) {
 					  g.drawImage(Entity.LEFT_GUN5Damage,this.getX()  - Camera.x - GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 				 }else if(hasGun6) {
 					  g.drawImage(Entity.LEFT_GUN6Damage,this.getX()  - Camera.x - GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
+				 }else if(hasGun7) {
+					  g.drawImage(Entity.LEFT_GUN7Damage,this.getX()  - Camera.x - GunDistanceX ,this.getY()  - Camera.y + GunDistanceY, null);
 				   }
 			     }
 	}

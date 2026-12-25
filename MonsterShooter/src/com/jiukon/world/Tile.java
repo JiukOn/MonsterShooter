@@ -26,12 +26,16 @@ public class Tile {
 	public static BufferedImage TILE_WALL4_PLAIN = Game.spritesheet.getSprite(16,432,16,16);
 	
 	public static BufferedImage TILE_FLOOR5 = Game.spritesheet.getSprite(0,448,16,16);
+	public static BufferedImage TILE_FLOOR6 = Game.spritesheet.getSprite(0,528,16,16);
 	public static BufferedImage TILE_WALL5 = Game.spritesheet.getSprite(16,448,16,16);
 	public static BufferedImage TILE_WALL5_BLOCKS = Game.spritesheet.getSprite(0,496,16,16);
 	public static BufferedImage TILE_WALL5_CRACK = Game.spritesheet.getSprite(16,496,16,16);
 	public static BufferedImage TILE_WALL5_SAND = Game.spritesheet.getSprite(32,496,16,16);
 	public static BufferedImage TILE_WALL5_BLOCKS_SAND = Game.spritesheet.getSprite(48,496,16,16);
 	public static BufferedImage TILE_WALL5_CRACK_SAND = Game.spritesheet.getSprite(0,512,16,16);
+	public static BufferedImage TILE_WALL6 = Game.spritesheet.getSprite(16,528,16,16);
+	public static BufferedImage TILE_WALL6_TOP2 = Game.spritesheet.getSprite(0,576,16,16);
+	public static BufferedImage TILE_WALL6_PLAIN = Game.spritesheet.getSprite(16,576,16,16);
 	
 	public BufferedImage sprite;
 	public int x,y;

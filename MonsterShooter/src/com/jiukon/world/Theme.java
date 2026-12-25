@@ -26,6 +26,21 @@ public enum Theme {
 		}
 	},
 	BLUE(4, Tile.TILE_FLOOR2, Tile.TILE_WALL2, Entity.TILE_DECO5, Entity.TILE_DECO6, Tile.TILE_WALL2_TOP, Tile.TILE_WALL2_TOP2),
+	TURQUOISE(2, Tile.TILE_FLOOR6, Tile.TILE_WALL6, Entity.TILE_DECO11, Entity.TILE_DECO12) {
+		@Override
+		public BufferedImage wallAt(int x, int y, boolean wallAbove) {
+			if(wallAbove) {
+				return Tile.TILE_WALL6_PLAIN;
+			}
+			int pick = (Math.min(x, World.WIDTH - 1 - x) * 7 + y * 3) % 10;
+			return pick < 5 ? wall : Tile.TILE_WALL6_TOP2;
+		}
+
+		@Override
+		public Color shotOutline() {
+			return SEA_SHOT_OUTLINE;
+		}
+	},
 	SALMON(4, Tile.TILE_FLOOR4, Tile.TILE_WALL4, Entity.TILE_DECO7, Entity.TILE_DECO8) {
 		@Override
 		public BufferedImage wallAt(int x, int y, boolean wallAbove) {
@@ -39,6 +54,7 @@ public enum Theme {
 	GREEN(1, Tile.TILE_FLOOR3, Tile.TILE_WALL3, Entity.TILE_DECO, Entity.TILE_DECO2, Tile.TILE_WALL3_TOP, Tile.TILE_WALL3_TOP2);
 
 	private static final Color SHOT_OUTLINE = new Color(65, 45, 27);
+	private static final Color SEA_SHOT_OUTLINE = new Color(16, 38, 60);
 
 	public final int levels;
 	public final BufferedImage floor;
