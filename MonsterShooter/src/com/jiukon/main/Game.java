@@ -47,7 +47,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public int gameoverFrames = 0;
     
     public static int CUR_LEVEL = 1;
-    private int MAX_LEVEL = 11;
+    public static final int MAX_LEVEL = 11;
+    private static final int BOSS_MIN_POINTS = 7000;
+    public static int levelPoints = 0;
    
     private Thread thread;
     private BufferedImage image;
@@ -156,8 +158,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			
 			if(this.saveGame) {
 				this.saveGame = false;
-				String[] opt1 = {"Map","Score"};
-				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints};
+				String[] opt1 = {"Map","Score","Points"};
+				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints};
 				Menu.saveGame(opt1,opt2,10);
 				
 			}
@@ -173,8 +175,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	 
 	 if(enemies.size() == 0 && enemies2.size() == 0 && enemies3.size() == 0 && enemies4.size() == 0 ) {
 		 CUR_LEVEL ++;
-		 if(CUR_LEVEL == 11) {
-			    if(UI.Points <= 12000) {
+		 if(CUR_LEVEL == MAX_LEVEL) {
+			    if(UI.Points < BOSS_MIN_POINTS) {
 			     CUR_LEVEL = 1;
 			    }
 			 }
@@ -319,8 +321,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			}
 		}
 		if(e.getKeyCode() == KeyEvent.VK_P) {
-			gameStatus = "Menu";
-			Menu.pause = true;
+			if(gameStatus == "Run" || gameStatus == "Game Over") {
+				Menu.pause = gameStatus == "Run";
+				gameStatus = "Menu";
+			}
 		}
 		if(e.getKeyCode() == KeyEvent.VK_0) {
 			if(gameStatus == "Run") {
@@ -328,7 +332,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			}
 		}
 		if(e.getKeyCode() == KeyEvent.VK_F) {
+			if(gameStatus == "Run") {
 			player.Shoot = true;
+			}
 		 }
 		}
 		
@@ -360,9 +366,11 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	}
 
 	public void mousePressed(MouseEvent e) {
+	if(gameStatus == "Run") {
+	player.mx = (e.getX() / Scale);
+	player.my = (e.getY() / Scale);
 	player.MouseShoot = true;
-	player.mx = (e.getX() / 3);
-	player.my = (e.getY() / 3);
+	}
 	
 	
 	}

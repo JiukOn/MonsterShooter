@@ -38,7 +38,7 @@ public class Enemy1 extends Entity{
 public void tick() {
 	
 	/*
-variaveis do bloco de colis„o
+variaveis do bloco de colis√£o
 maskx = 5 ;
 masky = 5;
 maskw =8;
@@ -145,7 +145,7 @@ public boolean isColliding(int xnext, int ynext) {
 			g.drawImage(Enemy1Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
 		}
 		
-		//vizualizar bloco de colis„o
+		//vizualizar bloco de colis√£o
 		/* g.setColor(Color.CYAN);
 		g.fillRect(this.getX() + maskx - Camera.x , this.getY() + masky  - Camera.y , maskw, maskh );*/
 	}

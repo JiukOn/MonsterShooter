@@ -81,7 +81,7 @@ public void tick() {
 
 	}
 	
-	//animação do player
+	//animaÃ§Ã£o do player
 	if(moved) {
 		frames++;
 		if(frames == maxFrames) {
@@ -111,7 +111,7 @@ public void tick() {
 	if(MouseShoot) {	
 		MouseShoot = false;
 		if(hasGun && ammo > 0 || hasGun2 && ammo > 0 || hasGun3 && ammo > 1 || hasGun4 && ammo > 4) {
-		ammo--;
+		ammo-=shot;
 		//Criar bala e atirar!
 
 		int px = 0,py = 10;
@@ -208,22 +208,15 @@ Dano = 5;
 }
 
 private void GunVerify() {
-if(hasGun) {
+if(hasGun4) {
+	 hasGun = false;
 	 hasGun2 = false;
 	 hasGun3 = false;
-	 hasGun4 = false;
-}else if(hasGun2){
-	 hasGun = false;
-	 hasGun3 = false;
-	 hasGun4 = false;
 }else if(hasGun3){
 	 hasGun = false;
 	 hasGun2 = false;
-	 hasGun4 = false;
-}else if(hasGun4){
+}else if(hasGun2){
 	 hasGun = false;
-	 hasGun2 = false;
-	 hasGun3 = false;
  }
 }
 

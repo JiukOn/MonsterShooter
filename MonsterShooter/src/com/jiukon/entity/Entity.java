@@ -112,7 +112,7 @@ public void setY(int newY) {
 	public void render(Graphics g) {
 		g.drawImage(sprite,this.getX() - Camera.x ,this.getY() - Camera.y , null);
 		
-		/* teste de mascara de colis„o das entities
+		/* teste de mascara de colis√£o das entities
 		g.setColor(Color.blue);
 		g.fillRect(this.getX() + maskx - Camera.x ,this.getY() +masky - Camera.y , mwidth, mheight);*/
 	}

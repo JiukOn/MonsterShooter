@@ -39,7 +39,7 @@ public class Enemy4 extends Entity {
 	public void tick() {
 		
 		/*
-	variaveis do bloco de colis„o
+	variaveis do bloco de colis√£o
 	maskx = 5 ;
 	masky = 5;
 	maskw =8;
@@ -105,12 +105,14 @@ public class Enemy4 extends Entity {
 		for(int i = 0; i < Game.shoots.size(); i++) {
 			Entity e = Game.shoots.get(i);
 			if(e instanceof BShoot) {
+				if(Entity.isColliding(this , e)) {
 				isDamage = true;
 				Enemy4Life -= Player.Dano;
 	            Game.shoots.remove(i);
 				return;
 				}
 			}
+		}
 		}
 	
 
@@ -143,7 +145,7 @@ public class Enemy4 extends Entity {
 				g.drawImage(Enemy4Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
 			}
 			
-			//vizualizar bloco de colis„o
+			//vizualizar bloco de colis√£o
 			/* g.setColor(Color.CYAN);
 			g.fillRect(this.getX() + maskx - Camera.x , this.getY() + masky  - Camera.y , maskw, maskh );*/
 		}

@@ -22,6 +22,7 @@ import com.jiukon.entity.Weapon2;
 import com.jiukon.entity.Weapon3;
 import com.jiukon.entity.Weapon4;
 import com.jiukon.graficos.Spritesheet;
+import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
 
 
@@ -223,7 +224,13 @@ public class World {
 		Game.enemies4= new ArrayList<Enemy4>();
 		Game.shoots = new ArrayList<BShoot>();
 		Game.spritesheet = new Spritesheet("/SpriteSheet.png");
+		Player oldPlayer = Game.player;
 		Game.player= new Player (0,0,16,16,Game.spritesheet.getSprite(0,16,16,16));
+		Game.player.right = oldPlayer.right;
+		Game.player.left = oldPlayer.left;
+		Game.player.up = oldPlayer.up;
+		Game.player.down = oldPlayer.down;
+		Game.levelPoints = UI.Points;
 		Game.entities.add(Game.player);
     	Game.world = new World("/" + level);
      	return;
