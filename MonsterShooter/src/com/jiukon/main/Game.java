@@ -29,6 +29,7 @@ import com.jiukon.entity.Enemy2;
 import com.jiukon.entity.Enemy3;
 import com.jiukon.entity.Enemy4;
 import com.jiukon.entity.Enemy5;
+import com.jiukon.entity.Enemy6;
 import com.jiukon.entity.Entity;
 import com.jiukon.entity.Player;
 import com.jiukon.graficos.CrtScreen;
@@ -51,8 +52,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public int gameoverFrames = 0;
     
     public static int CUR_LEVEL = 1;
-    public static final int MAX_LEVEL = 15;
-    public static final int BOSS_MIN_POINTS = 17700;
+    public static final int MAX_LEVEL = 18;
+    public static final int BOSS_MIN_POINTS = 21200;
     public static int levelPoints = 0;
     public static int levelLife = 100;
     public static int levelAmmo = 0;
@@ -83,6 +84,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public static List<Enemy3> enemies3;
     public static List<Enemy4> enemies4;
     public static List<Enemy5> enemies5;
+    public static List<Enemy6> enemies6;
     public static List<BShoot> shoots;
     
     public Game() {
@@ -103,6 +105,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
       	enemies3= new ArrayList<Enemy3>();
       	enemies4= new ArrayList<Enemy4>();
       	enemies5= new ArrayList<Enemy5>();
+      	enemies6= new ArrayList<Enemy6>();
       	shoots = new ArrayList<BShoot>();
     	spritesheet = new Spritesheet("/SpriteSheet.png");
     	ui = new UI();
@@ -185,7 +188,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 shoots.get(i).tick();
 	     }
 	 
-	 if(enemies.size() == 0 && enemies2.size() == 0 && enemies3.size() == 0 && enemies4.size() == 0 && enemies5.size() == 0 ) {
+	 if(enemies.size() == 0 && enemies2.size() == 0 && enemies3.size() == 0 && enemies4.size() == 0 && enemies5.size() == 0 && enemies6.size() == 0 ) {
 		 CUR_LEVEL ++;
 		 if(CUR_LEVEL == MAX_LEVEL) {
 			    if(UI.Points < BOSS_MIN_POINTS) {

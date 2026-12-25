@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
 import com.jiukon.world.Camera;
+import com.jiukon.world.Theme;
 import com.jiukon.world.World;
 
 public class BShoot extends Entity{
@@ -36,8 +37,19 @@ public class BShoot extends Entity{
 		
 	}
 	public void render(Graphics g) {
+		int sx = this.getX() - Camera.x;
+		int sy = this.getY() - Camera.y;
+		Color outline = Theme.of(Game.CUR_LEVEL).shotOutline();
+		if(outline != null) {
+			g.setColor(outline);
+			g.fillRect(sx - 1, sy, width + 2, height);
+			g.fillRect(sx, sy - 1, width, height + 2);
+			g.setColor(Color.WHITE);
+			g.fillRect(sx, sy, width, height);
+			return;
+		}
 		g.setColor(Color.WHITE);
-		g.fillOval(this.getX() - Camera.x, this.getY() - Camera.y, width, height);
+		g.fillOval(sx, sy, width, height);
 	}
 	
 }

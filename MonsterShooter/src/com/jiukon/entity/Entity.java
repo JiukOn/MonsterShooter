@@ -41,6 +41,12 @@ public class Entity {
 	public static BufferedImage RIGHT_GUN5Damage = Game.spritesheet.getSprite(32,416,16,16);
 	public static BufferedImage LEFT_GUN5Damage = Game.spritesheet.getSprite(48,416,16,16);
 	
+	public static BufferedImage WEAPON6_EN = Game.spritesheet.getSprite(48,464,16,16);
+	public static BufferedImage RIGHT_GUN6 = Game.spritesheet.getSprite(0,480,16,16);
+	public static BufferedImage LEFT_GUN6 = Game.spritesheet.getSprite(16,480,16,16);
+	public static BufferedImage RIGHT_GUN6Damage = Game.spritesheet.getSprite(32,480,16,16);
+	public static BufferedImage LEFT_GUN6Damage = Game.spritesheet.getSprite(48,480,16,16);
+	
 	public static BufferedImage BULLET_EN = Game.spritesheet.getSprite(16, 32, 16, 16);
 	
 	public static BufferedImage ENEMY1_EN = Game.spritesheet.getSprite(32, 32, 16, 16);
@@ -48,6 +54,7 @@ public class Entity {
 	public static BufferedImage ENEMY3_EN = Game.spritesheet.getSprite(0, 144, 16, 16);
 	public static BufferedImage ENEMY4_EN = Game.spritesheet.getSprite(48, 144, 16, 16);
 	public static BufferedImage ENEMY5_EN = Game.spritesheet.getSprite(0, 400, 16, 16);
+	public static BufferedImage ENEMY6_EN = Game.spritesheet.getSprite(0,464,16,16);
 	
 	public static BufferedImage TILE_DECO = Game.spritesheet.getSprite(0,208,16,16);
 	public static BufferedImage TILE_DECO2 = Game.spritesheet.getSprite(16,208,16,16);
@@ -57,6 +64,8 @@ public class Entity {
 	public static BufferedImage TILE_DECO6 = Game.spritesheet.getSprite(16,224,16,16);
 	public static BufferedImage TILE_DECO7 = Game.spritesheet.getSprite(32,384,16,16);
 	public static BufferedImage TILE_DECO8 = Game.spritesheet.getSprite(48,384,16,16);
+	public static BufferedImage TILE_DECO9 = Game.spritesheet.getSprite(32,448,16,16);
+	public static BufferedImage TILE_DECO10 = Game.spritesheet.getSprite(48,448,16,16);
 	
 	private int maskx, masky, mwidth, mheight;
 	

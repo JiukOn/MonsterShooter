@@ -1,5 +1,6 @@
 package com.jiukon.world;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 import com.jiukon.entity.Entity;
@@ -7,6 +8,23 @@ import com.jiukon.entity.Entity;
 public enum Theme {
 
 	PURPLE(6, Tile.TILE_FLOOR, Tile.TILE_WALL, Entity.TILE_DECO3, Entity.TILE_DECO4),
+	YELLOW(3, Tile.TILE_FLOOR5, Tile.TILE_WALL5, Entity.TILE_DECO9, Entity.TILE_DECO10) {
+		@Override
+		public BufferedImage wallAt(int x, int y, boolean wallAbove) {
+			int pick = (Math.min(x, World.WIDTH - 1 - x) * 7 + y * 5) % 12;
+			if(pick < 6) {
+				return wallAbove ? wall : Tile.TILE_WALL5_SAND;
+			}else if(pick < 10) {
+				return wallAbove ? Tile.TILE_WALL5_BLOCKS : Tile.TILE_WALL5_BLOCKS_SAND;
+			}
+			return wallAbove ? Tile.TILE_WALL5_CRACK : Tile.TILE_WALL5_CRACK_SAND;
+		}
+
+		@Override
+		public Color shotOutline() {
+			return SHOT_OUTLINE;
+		}
+	},
 	BLUE(4, Tile.TILE_FLOOR2, Tile.TILE_WALL2, Entity.TILE_DECO5, Entity.TILE_DECO6),
 	SALMON(4, Tile.TILE_FLOOR4, Tile.TILE_WALL4, Entity.TILE_DECO7, Entity.TILE_DECO8) {
 		@Override
@@ -19,6 +37,8 @@ public enum Theme {
 		}
 	},
 	GREEN(1, Tile.TILE_FLOOR3, Tile.TILE_WALL3, Entity.TILE_DECO, Entity.TILE_DECO2);
+
+	private static final Color SHOT_OUTLINE = new Color(65, 45, 27);
 
 	public final int levels;
 	public final BufferedImage floor;
@@ -36,6 +56,10 @@ public enum Theme {
 
 	public BufferedImage wallAt(int x, int y, boolean wallAbove) {
 		return wall;
+	}
+
+	public Color shotOutline() {
+		return null;
 	}
 
 	public static Theme of(int level) {

@@ -15,6 +15,7 @@ import com.jiukon.entity.Enemy2;
 import com.jiukon.entity.Enemy3;
 import com.jiukon.entity.Enemy4;
 import com.jiukon.entity.Enemy5;
+import com.jiukon.entity.Enemy6;
 import com.jiukon.entity.Entity;
 import com.jiukon.entity.Life;
 import com.jiukon.entity.Player;
@@ -23,6 +24,7 @@ import com.jiukon.entity.Weapon2;
 import com.jiukon.entity.Weapon3;
 import com.jiukon.entity.Weapon4;
 import com.jiukon.entity.Weapon5;
+import com.jiukon.entity.Weapon6;
 import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
@@ -99,6 +101,11 @@ public class World {
 						Game.entities.add(en);
 						Game.enemies5.add(en);
 						
+					}else if(pixelV == 0xFFF2C14A) {
+						Enemy6 en = new Enemy6(xx*16,yy*16,16,16,Entity.ENEMY6_EN);
+						Game.entities.add(en);
+						Game.enemies6.add(en);
+						
 					}else if (pixelV == 0xFF00ff00) {
 						//life
 						Life lpack = new Life(xx*16,yy*16,16,16,Entity.LIFE_EN);
@@ -127,6 +134,9 @@ public class World {
 					}else if(pixelV == 0xFFFFD9A0) {
 						//weapon5
 						Game.entities.add(new Weapon5(xx*16,yy*16,16,16,Entity.WEAPON5_EN));
+						
+					}else if(pixelV == 0xFF2F9A94) {
+						Game.entities.add(new Weapon6(xx*16,yy*16,16,16,Entity.WEAPON6_EN));
 						
 					}
 				}
@@ -218,6 +228,7 @@ public class World {
 		Game.enemies3= new ArrayList<Enemy3>();
 		Game.enemies4= new ArrayList<Enemy4>();
 		Game.enemies5= new ArrayList<Enemy5>();
+		Game.enemies6= new ArrayList<Enemy6>();
 		Game.shoots = new ArrayList<BShoot>();
 		Game.spritesheet = new Spritesheet("/SpriteSheet.png");
 		Player oldPlayer = Game.player;
