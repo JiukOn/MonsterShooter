@@ -14,6 +14,7 @@ import com.jiukon.entity.Enemy1;
 import com.jiukon.entity.Enemy2;
 import com.jiukon.entity.Enemy3;
 import com.jiukon.entity.Enemy4;
+import com.jiukon.entity.Enemy5;
 import com.jiukon.entity.Entity;
 import com.jiukon.entity.Life;
 import com.jiukon.entity.Player;
@@ -21,6 +22,7 @@ import com.jiukon.entity.Weapon1;
 import com.jiukon.entity.Weapon2;
 import com.jiukon.entity.Weapon3;
 import com.jiukon.entity.Weapon4;
+import com.jiukon.entity.Weapon5;
 import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
@@ -42,6 +44,7 @@ public class World {
 			tiles = new Tile[map.getWidth() * map.getHeight()];
 
 			Enemy3 boss = null;
+			Theme theme = Theme.of(Game.CUR_LEVEL);
 
 			map.getRGB(0, 0, map.getWidth(), map.getHeight(), pixels, 0, map.getWidth());
 
@@ -49,73 +52,17 @@ public class World {
 				for (int yy = 0; yy < map.getHeight(); yy++) {
 					int pixelV = pixels[xx + (yy * map.getWidth())];
 					
-					if(Game.CUR_LEVEL <= 6) {
-						tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, Tile.TILE_FLOOR);
-						
-						}else if(Game.CUR_LEVEL >= 7 && Game.CUR_LEVEL <= 10 ) {
-							tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, Tile.TILE_FLOOR2);
-							
-						}else if( Game.CUR_LEVEL == 11) {
-							tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, Tile.TILE_FLOOR3);
-						}
-				
-					if (pixelV == 0xFF000000) {
-						// floor
-						if(Game.CUR_LEVEL <= 6) {
-						tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, Tile.TILE_FLOOR);
-						
-						}else if(Game.CUR_LEVEL >= 7 && Game.CUR_LEVEL <= 10 ) {
-							tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, Tile.TILE_FLOOR2);
-							
-						}else if(Game.CUR_LEVEL == 11 ) {
-							tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, Tile.TILE_FLOOR3);
-							
-						}
+					tiles[xx + (yy * WIDTH)] = new TileFloor(xx * 16, yy * 16, theme.floor);
 
-					} else if (pixelV == 0xFFACACAC) {
-						// Decoration/wall
-						if(Game.CUR_LEVEL <= 6) {
-							if(Game.rand.nextInt(100) < 50) {
-								Game.entities.add(new Deco(xx*16,yy*16,16,16,Entity.TILE_DECO3));
-					
-							}else {
-								Game.entities.add(new Deco(xx*16,yy*16,16,16,Entity.TILE_DECO4));
-				
-							}
-							
-						}else if(Game.CUR_LEVEL >= 7 && Game.CUR_LEVEL <= 10 ) {
-							if(Game.rand.nextInt(100) < 50) {
-								Game.entities.add(new Deco(xx*16,yy*16,16,16,Entity.TILE_DECO5));
-				
-							}else {
-								Game.entities.add(new Deco(xx*16,yy*16,16,16,Entity.TILE_DECO6));
+					if (pixelV == 0xFFACACAC) {
+						// Decoration
+						BufferedImage deco = Game.rand.nextInt(100) < 50 ? theme.deco1 : theme.deco2;
+						Game.entities.add(new Deco(xx*16,yy*16,16,16,deco));
 
-							}
-							
-						}else if(Game.CUR_LEVEL == 11) {
-							if(Game.rand.nextInt(100) > 50) {
-								Game.entities.add(new Deco(xx*16,yy*16,16,16,Entity.TILE_DECO));
-						
-						  }else {
-							  Game.entities.add(new Deco(xx*16,yy*16,16,16,Entity.TILE_DECO2));
-						
-						  }
-							
-					   }
-           
 					} else if (pixelV == 0xFFff0000) {
 						// wall
-						if(Game.CUR_LEVEL <= 6) {
-						tiles[xx + (yy * WIDTH)] = new TileWall(xx * 16, yy * 16, Tile.TILE_WALL);
-						
-					}else if(Game.CUR_LEVEL >= 7 && Game.CUR_LEVEL <= 10 ) {
-						tiles[xx + (yy * WIDTH)] = new TileWall(xx * 16, yy * 16, Tile.TILE_WALL2);
-						
-					}else if( Game.CUR_LEVEL == 11) {
-						tiles[xx + (yy * WIDTH)] = new TileWall(xx * 16, yy * 16, Tile.TILE_WALL3);
-						
-					}
-						
+						tiles[xx + (yy * WIDTH)] = new TileWall(xx * 16, yy * 16, theme.wall);
+
 					} else if (pixelV == 0xFFa600ff) {
 						// player
 					Game.player.setX(xx*16);
@@ -145,6 +92,12 @@ public class World {
 						Game.entities.add(en);
 						Game.enemies4.add(en);
 						
+					}else if(pixelV == 0xFFFF7850) {
+						//enemy5
+						Enemy5 en = new Enemy5(xx*16,yy*16,16,16,Entity.ENEMY5_EN);
+						Game.entities.add(en);
+						Game.enemies5.add(en);
+						
 					}else if (pixelV == 0xFF00ff00) {
 						//life
 						Life lpack = new Life(xx*16,yy*16,16,16,Entity.LIFE_EN);
@@ -169,6 +122,10 @@ public class World {
 					}else if(pixelV == 0xFFFFA900) {
 						//weapon4
 						Game.entities.add(new Weapon4(xx*16,yy*16,16,16,Entity.WEAPON4_EN));
+						
+					}else if(pixelV == 0xFFFFD9A0) {
+						//weapon5
+						Game.entities.add(new Weapon5(xx*16,yy*16,16,16,Entity.WEAPON5_EN));
 						
 					}
 				}
@@ -259,6 +216,7 @@ public class World {
 		Game.enemies2 = new ArrayList<Enemy2>();
 		Game.enemies3= new ArrayList<Enemy3>();
 		Game.enemies4= new ArrayList<Enemy4>();
+		Game.enemies5= new ArrayList<Enemy5>();
 		Game.shoots = new ArrayList<BShoot>();
 		Game.spritesheet = new Spritesheet("/SpriteSheet.png");
 		Player oldPlayer = Game.player;
