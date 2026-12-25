@@ -29,7 +29,7 @@ public class UI {
 	public void render(Graphics g) {
 		renderLife(g, 9, 6);
 		renderScore(g, 9, 18);
-		renderWeapon(g, 164, 6);
+		renderWeapon(g, 164, Game.Height - 30);
 	}
 
 	private void renderLife(Graphics g, int x, int y) {
