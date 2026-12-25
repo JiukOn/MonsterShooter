@@ -11,14 +11,11 @@ public enum Theme {
 	SALMON(4, Tile.TILE_FLOOR4, Tile.TILE_WALL4, Entity.TILE_DECO7, Entity.TILE_DECO8) {
 		@Override
 		public BufferedImage wallAt(int x, int y, boolean wallAbove) {
-			int pick = (Math.min(x, World.WIDTH - 1 - x) * 7 + y * 3) % 10;
-			if(!wallAbove) {
-				return pick < 5 ? wall : Tile.TILE_WALL4_TOP2;
-			}
-			if(pick < 5) {
+			if(wallAbove) {
 				return Tile.TILE_WALL4_PLAIN;
 			}
-			return pick < 9 ? Tile.TILE_WALL4_DROP : Tile.TILE_WALL4_NICHE;
+			int pick = (Math.min(x, World.WIDTH - 1 - x) * 7 + y * 3) % 10;
+			return pick < 5 ? wall : Tile.TILE_WALL4_TOP2;
 		}
 	},
 	GREEN(1, Tile.TILE_FLOOR3, Tile.TILE_WALL3, Entity.TILE_DECO, Entity.TILE_DECO2);

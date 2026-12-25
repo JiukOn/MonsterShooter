@@ -18,8 +18,6 @@ public class Tile {
 	public static BufferedImage TILE_WALL4 = Game.spritesheet.getSprite(16,384,16,16);
 	public static BufferedImage TILE_WALL4_TOP2 = Game.spritesheet.getSprite(0,432,16,16);
 	public static BufferedImage TILE_WALL4_PLAIN = Game.spritesheet.getSprite(16,432,16,16);
-	public static BufferedImage TILE_WALL4_DROP = Game.spritesheet.getSprite(32,432,16,16);
-	public static BufferedImage TILE_WALL4_NICHE = Game.spritesheet.getSprite(48,432,16,16);
 	
 	public BufferedImage sprite;
 	public int x,y;
