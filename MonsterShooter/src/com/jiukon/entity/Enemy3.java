@@ -16,7 +16,7 @@ public class Enemy3 extends Entity {
 	
 	private double speed = 0.3;
 
-	private int maskx = 6 , masky = 10, maskw = 36, maskh = 35;
+	private int maskx = 4 , masky = 8, maskw = 40, maskh = 37;
 	
 	public int Enemy3Life = 20;
 	//public static int Dano = 5;
@@ -32,12 +32,12 @@ public class Enemy3 extends Entity {
 		super(x, y, height, width, sprite);
 		 
 		Enemy3spr = new BufferedImage [2];
-		Enemy3spr [0] = Game.spritesheet.getSprite(0, 240, SIZE, SIZE);
-		Enemy3spr [1] = Game.spritesheet.getSprite(0, 288, SIZE, SIZE);
+		Enemy3spr [0] = Game.spritesheet.getSprite(0, 160, 16, 16);
+		Enemy3spr [1] = Game.spritesheet.getSprite(16, 160, 16, 16);
 		
-		Enemy3Damagespr = Game.spritesheet.getSprite(0, 336, SIZE, SIZE);
+		Enemy3Damagespr = Game.spritesheet.getSprite(32, 160, 16, 16);
 		
-		setMask(3, 4, 42, 40);
+		setMask(1, 3, 46, 42);
 	}
 	public void tick() {
 		
@@ -131,7 +131,7 @@ public class Enemy3 extends Entity {
 	}
 
 	private boolean canMove(int xnext, int ynext) {
-		return World.isfree(xnext + 4, ynext + 6, 40, 38) && !isColliding(xnext, ynext);
+		return World.isfree(xnext, ynext + 3, SIZE, 42) && !isColliding(xnext, ynext);
 	}
 
 	public boolean isColliding(int xnext, int ynext) {
@@ -150,9 +150,9 @@ public class Enemy3 extends Entity {
 	}
 		public void render(Graphics g) {
 			if(!isDamage) {
-			g.drawImage(Enemy3spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
+			g.drawImage(Enemy3spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, SIZE, SIZE, null);
 			}else {
-				g.drawImage(Enemy3Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
+				g.drawImage(Enemy3Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, SIZE, SIZE, null);
 			}
 			
 			//vizualizar bloco de colisão
