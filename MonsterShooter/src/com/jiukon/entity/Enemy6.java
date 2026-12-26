@@ -6,6 +6,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 
 public class Enemy6 extends Ghost {
@@ -23,6 +25,7 @@ public class Enemy6 extends Ghost {
 
 	public Enemy6(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, 3, 2, 2, 0, 464, 16, 464, 32, 464);
+		pitch = 1.15;
 	}
 
 	@Override
@@ -39,6 +42,7 @@ public class Enemy6 extends Ghost {
 			cast--;
 			if(cast == 0) {
 				Game.enemyShots.add(new EnemyShot(centerX(), centerY(), playerAngle()));
+				Sound.play(Sfx.GEM_SHOT);
 				wait = WAIT_TICKS;
 			}
 			return;
@@ -49,6 +53,7 @@ public class Enemy6 extends Ghost {
 		}
 		if(wait == 0 && isMyTurn()) {
 			cast = CAST_TICKS;
+			Sound.play(Sfx.CAST_WARNING);
 			return;
 		}
 		double distance = playerDistance();
@@ -72,6 +77,7 @@ public class Enemy6 extends Ghost {
 	protected void interrupt() {
 		if(cast > 0) {
 			cast = 0;
+			Sound.stop(Sfx.CAST_WARNING);
 			wait = WAIT_TICKS;
 		}
 	}

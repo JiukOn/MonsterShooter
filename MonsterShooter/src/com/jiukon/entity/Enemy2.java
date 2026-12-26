@@ -6,6 +6,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 
 public class Enemy2 extends Ghost {
@@ -28,6 +30,7 @@ public class Enemy2 extends Ghost {
 
 	public Enemy2(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, 4, 3, 2, 32, 112, 48, 112, 0, 128);
+		pitch = 0.85;
 	}
 
 	@Override
@@ -49,6 +52,7 @@ public class Enemy2 extends Ghost {
 			}
 			if(windup == 0) {
 				dash = DASH_TICKS;
+				Sound.play(Sfx.DASH);
 			}
 		}else if(wait > WAIT_TICKS) {
 			wait--;
@@ -57,6 +61,7 @@ public class Enemy2 extends Ghost {
 				wait--;
 			}else if(isMyTurn() && seesPlayer(SIGHT)) {
 				windup = WINDUP_TICKS;
+				Sound.play(Sfx.DASH_WARNING);
 				return;
 			}
 			chase(0.5, 72);
@@ -80,6 +85,7 @@ public class Enemy2 extends Ghost {
 	@Override
 	protected void interrupt() {
 		if(dash > 0 || windup > 0) {
+			Sound.stop(Sfx.DASH_WARNING);
 			dash = 0;
 			windup = 0;
 			wait = WAIT_TICKS + DIZZY_TICKS;

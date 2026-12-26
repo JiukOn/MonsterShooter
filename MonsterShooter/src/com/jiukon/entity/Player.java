@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import com.jiukon.main.Game;
 import com.jiukon.main.Lap;
 import com.jiukon.main.Menu;
+import com.jiukon.main.Sfx;
 import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.Theme;
@@ -144,13 +145,14 @@ public void tick() {
 		life = 0;
 		Menu.updateRecord();
 		Game.gameStatus = "Game Over";
+		Sound.play(Sfx.GAME_OVER);
 	}
 updateCamera();
 
 }
 
 public void hurt(int damage) {
-	Sound.HurtSound.play();
+	Sound.play(Sfx.PLAYER_HURT);
 	life -= Lap.damage(damage);
 	isDamage = true;
 }
@@ -172,9 +174,14 @@ public int moveY() {
 
 private void fire(int px, int py, double dx, double dy) {
 	Gun gun = inventory.getEquipped();
-	if(gun == null || Game.getEnding() != null || reloading != null || getLoaded(gun) == 0) {
+	if(gun == null || Game.getEnding() != null || reloading != null) {
 		return;
 	}
+	if(getLoaded(gun) == 0) {
+		Sound.play(Sfx.EMPTY_CLIP);
+		return;
+	}
+	Sound.playVaried(gun.sound);
 	clips[gun.ordinal()] = getLoaded(gun) - 1;
 	ammo -= gun.cost;
 	cooldown = gun.cooldown;
@@ -210,6 +217,7 @@ private void tickReload() {
 		reloadTicks++;
 		if(reloadTicks >= reloading.reloadTicks) {
 			clips[reloading.ordinal()] = reloading.clipSize;
+			Sound.play(Sfx.RELOAD_DONE);
 			reloading = null;
 		}
 	}else if(gun != null && getLoaded(gun) == 0) {
@@ -221,6 +229,7 @@ public void reload() {
 	Gun gun = inventory.getEquipped();
 	if(gun != null && reloading == null && clips[gun.ordinal()] < gun.clipSize && getReserve(gun) > 0) {
 		reloading = gun;
+		Sound.play(Sfx.RELOAD_START);
 		reloadTicks = 0;
 	}
 }
@@ -254,6 +263,7 @@ private void checkLifeC() {
 				if(Game.player.life <= Game.player.maxlife - cura) {
 				life += cura;
 				Game.entities.remove(atual);
+				Sound.play(Sfx.TAKE_LIFE);
 				}
 			}
 		}
@@ -284,6 +294,7 @@ private boolean addAmmo() {
 		return false;
 	}
 	ammo = Math.min(maxammo, ammo + AMMO_PACK);
+	Sound.play(Sfx.TAKE_AMMO);
 	return true;
 }
 
@@ -296,6 +307,7 @@ private void checkWeaponC() {
 			boolean collected = inventory.collect(gun);
 			if(collected) {
 				Game.showMessage(isNew ? gun.trait + "!" : "Weapon level " + inventory.getLevel(gun) + "!");
+				Sound.play(isNew ? Sfx.NEW_WEAPON : Sfx.WEAPON_LEVEL);
 			}
 			if(collected || addAmmo()) {
 				Game.entities.remove(atual);

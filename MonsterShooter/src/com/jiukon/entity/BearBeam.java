@@ -5,6 +5,7 @@ import java.awt.Graphics;
 import java.awt.Polygon;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
 import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
@@ -36,7 +37,7 @@ public class BearBeam extends BearAttack {
 		super(bear);
 		this.shots = shots;
 		aim();
-		Sound.BossHurtSound.play();
+		Sound.play(Sfx.BEAM_AIM);
 	}
 
 	@Override
@@ -75,6 +76,9 @@ public class BearBeam extends BearAttack {
 	private void start(Step next) {
 		step = next;
 		ticks = 0;
+		if(step != Step.REST) {
+			Sound.play(step == Step.AIM ? Sfx.BEAM_AIM : step == Step.LOCK ? Sfx.BEAM_LOCK : Sfx.BEAM);
+		}
 	}
 
 	private double mouthX() {

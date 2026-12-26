@@ -33,12 +33,16 @@ public class Menu {
 	private static final String MAIN_MENU = "Main Menu";
 	private static final String EXIT = "Exit";
 	private static final String BACK = "Back";
+	private static final String SOUND = "Sound";
+	private static final String MUSIC = "Music";
+	private static final String EFFECTS = "Effects";
 	
 	private enum Screen {
-		MAIN(340, NEW_GAME, LOAD_GAME, CONTROLS, EXIT),
-		PAUSE(290, CONTINUE, SAVE_GAME, LOAD_GAME, CONTROLS, MAIN_MENU),
+		MAIN(324, NEW_GAME, LOAD_GAME, CONTROLS, SOUND, EXIT),
+		PAUSE(270, CONTINUE, SAVE_GAME, LOAD_GAME, CONTROLS, SOUND, MAIN_MENU),
 		GAME_OVER(440, TRY_AGAIN, MAIN_MENU),
-		CONTROLS_LIST(560, BACK);
+		CONTROLS_LIST(560, BACK),
+		SOUND_LIST(300, MUSIC, EFFECTS, BACK);
 		
 		final int firstLine;
 		final String[] options;
@@ -64,17 +68,21 @@ public class Menu {
 	private static final int COLUMN_GAP = 40;
 	private static final int OPTION_STEP = 50;
 	private static final int OPTION_REACH = 200;
-	private static final int NOTICE_LINE = 560;
+	private static final int NOTICE_LINE = 574;
+	private static final int VOLUME_WIDTH = 300;
+	private static final int VOLUME_BLOCK = 24;
+	private static final int VOLUME_STEP = 28;
 	private static final int NOTICE_TICKS = 120;
 	private static final int CLICK_DELAY = 45;
 	private static final int SWAY_TICKS = 30;
 	
 	public int currentOption = 0;
-	public boolean up,down, enter, back;
+	public boolean up,down, left,right, enter, back;
 	public static boolean pause = false;
 	
 	public static boolean saveExists = false;
 	public static boolean showControls = false;
+	public static boolean showSound = false;
 	public static boolean newRecord = false;
 	
 	private Screen openScreen = Screen.MAIN;
@@ -86,6 +94,7 @@ public class Menu {
 	
 	private static final String SAVE_FILE = "save.txt";
 	private static final String RECORD_FILE = "record.txt";
+	private static final String SOUND_FILE = "sound.txt";
 	private static final String[][] CONTROL_KEYS = {
 		{"WASD / Arrows","Move"},
 		{"Mouse click or hold","Aim and shoot"},
@@ -99,6 +108,9 @@ public class Menu {
  private static Screen currentScreen() {
 	 if(showControls) {
 		 return Screen.CONTROLS_LIST;
+	 }
+	 if(showSound) {
+		 return Screen.SOUND_LIST;
 	 }
 	 if(Game.gameStatus == "Game Over") {
 		 return Screen.GAME_OVER;
@@ -131,6 +143,12 @@ public class Menu {
 		 move(screen, 1);
 	 }
 	 
+	 if(left || right) {
+		 changeVolume(screen.options[currentOption], right ? 1 : -1);
+		 left = false;
+		 right = false;
+	 }
+	 
 	 usePointer(screen);
 	 
 	 if(back) {
@@ -147,6 +165,8 @@ public class Menu {
 	 currentOption = 0;
 	 if(openScreen == Screen.CONTROLS_LIST) {
 		 currentOption = Math.max(0, Arrays.asList(screen.options).indexOf(CONTROLS));
+	 }else if(openScreen == Screen.SOUND_LIST) {
+		 currentOption = Math.max(0, Arrays.asList(screen.options).indexOf(SOUND));
 	 }
 	 openScreen = screen;
 	 openTicks = 0;
@@ -155,6 +175,8 @@ public class Menu {
 	 clicked = false;
 	 up = false;
 	 down = false;
+	 left = false;
+	 right = false;
 	 enter = false;
 	 back = false;
  }
@@ -163,6 +185,26 @@ public class Menu {
 	 do {
 		 currentOption = Math.floorMod(currentOption + step, screen.options.length);
 	 } while(!isAvailable(screen.options[currentOption]));
+	 if(screen.options.length > 1) {
+		 Sound.play(Sfx.MENU_MOVE);
+	 }
+ }
+
+ private static boolean isVolume(String option) {
+	 return option == MUSIC || option == EFFECTS;
+ }
+
+ private static int volumeOf(String option) {
+	 return option == MUSIC ? Sound.getMusicVolume() : Sound.getEffectsVolume();
+ }
+
+ private void changeVolume(String option, int step) {
+	 if(!isVolume(option)) {
+		 return;
+	 }
+	 Sound.setVolumes(Sound.getMusicVolume() + (option == MUSIC ? step : 0), Sound.getEffectsVolume() + (option == EFFECTS ? step : 0));
+	 Sound.play(Sfx.MENU_MOVE);
+	 writeFile(SOUND_FILE, new String[] {MUSIC, EFFECTS}, new int[] {Sound.getMusicVolume(), Sound.getEffectsVolume()}, 10);
  }
  
  private static boolean isAvailable(String option) {
@@ -182,14 +224,17 @@ public class Menu {
 	 if(option < 0 || option >= screen.options.length || !isAvailable(screen.options[option])) {
 		 return;
 	 }
-	 currentOption = option;
+	 if(currentOption != option) {
+		 currentOption = option;
+		 Sound.play(Sfx.MENU_MOVE);
+	 }
 	 if(click && (screen != Screen.GAME_OVER || openTicks > CLICK_DELAY)) {
 		 enter = true;
 	 }
  }
  
  private void goBack(Screen screen) {
-	 if(screen == Screen.CONTROLS_LIST) {
+	 if(screen == Screen.CONTROLS_LIST || screen == Screen.SOUND_LIST) {
 		 choose(BACK);
 	 }else if(screen == Screen.PAUSE) {
 		 choose(CONTINUE);
@@ -199,14 +244,19 @@ public class Menu {
  }
  
  private void choose(String option) {
+	 if(option == BACK || option == CONTINUE || option == MAIN_MENU) {
+		 Sound.play(Sfx.MENU_BACK);
+	 }else if(!isVolume(option) && option != SAVE_GAME) {
+		 Sound.play(Sfx.MENU_SELECT);
+	 }
 	 switch(option) {
 	 case NEW_GAME:
 	 case TRY_AGAIN:
-		 Sound.BackMusic.loop();
+		 Sound.startMusic();
 		 Game.startNewGame();
 		 break;
 	 case CONTINUE:
-		 Sound.BackMusic.loop();
+		 Sound.startMusic();
 		 pause = false;
 		 Game.gameStatus = "Run";
 		 break;
@@ -215,16 +265,25 @@ public class Menu {
 		 break;
 	 case LOAD_GAME:
 		 if(applySave(loadGame(10))) {
-			 Sound.BackMusic.loop();
+			 Sound.startMusic();
 		 }else {
 			 showNotice("Could not load the game");
+			 Sound.play(Sfx.ERROR);
 		 }
 		 break;
 	 case CONTROLS:
 		 showControls = true;
 		 break;
+	 case SOUND:
+		 showSound = true;
+		 break;
+	 case MUSIC:
+	 case EFFECTS:
+		 changeVolume(option, volumeOf(option) < Sound.MAX_VOLUME ? 1 : -Sound.MAX_VOLUME);
+		 break;
 	 case BACK:
 		 showControls = false;
+		 showSound = false;
 		 break;
 	 case MAIN_MENU:
 		 updateRecord();
@@ -271,6 +330,10 @@ public class Menu {
 		 g.setFont(Game.OldBrothers.deriveFont(34f));
 		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, 208, 46);
 		 break;
+	 case SOUND_LIST:
+		 drawTitle(g, "Sound", 170, 76f);
+		 footer = "Left / Right to change";
+		 break;
 	 }
 	 
 	 drawOptions(g, screen);
@@ -289,12 +352,26 @@ public class Menu {
 		 int y = screen.firstLine + i * OPTION_STEP;
 		 boolean selected = i == selection;
 		 g.setColor(selected ? TEXT : isAvailable(option) ? OPTION : OPTION_LOCKED);
-		 drawCentered(g, option, y);
+		 if(isVolume(option)) {
+			 drawVolume(g, option, y);
+		 }else {
+			 drawCentered(g, option, y);
+		 }
 		 if(selected) {
-			 int reach = textWidth(g, option) / 2 + 16;
+			 int reach = (isVolume(option) ? VOLUME_WIDTH : textWidth(g, option)) / 2 + 16;
 			 drawSprite(g, Gun.PURPLE.rightDamage, CENTER - reach - SPRITE_SIZE, y - 42);
 			 drawSprite(g, Gun.PURPLE.leftDamage, CENTER + reach, y - 42);
 		 }
+	 }
+ }
+ 
+ private static void drawVolume(Graphics g, String option, int y) {
+	 drawText(g, option, CENTER - VOLUME_WIDTH / 2, y);
+	 Color color = g.getColor();
+	 int x = CENTER + VOLUME_WIDTH / 2 - VOLUME_STEP * Sound.MAX_VOLUME + VOLUME_STEP - VOLUME_BLOCK;
+	 for(int i = 0; i < Sound.MAX_VOLUME; i++) {
+		 g.setColor(i < volumeOf(option) ? color : OPTION_LOCKED);
+		 g.fillRect(x + i * VOLUME_STEP, y - VOLUME_BLOCK, VOLUME_BLOCK, VOLUME_BLOCK);
 	 }
  }
  
@@ -403,6 +480,23 @@ public class Menu {
 	 }catch(NumberFormatException e) {
 		 e.printStackTrace();
 	 }
+ }
+ 
+ public static void loadVolumes() {
+	 int music = Sound.MAX_VOLUME;
+	 int effects = Sound.MAX_VOLUME;
+	 if(new File(SOUND_FILE).exists()) {
+		 String[] volumes = readFile(SOUND_FILE, 10).split("[:/]");
+		 try {
+			 if(volumes.length >= 4) {
+				 music = Integer.parseInt(volumes[1]);
+				 effects = Integer.parseInt(volumes[3]);
+			 }
+		 }catch(NumberFormatException e) {
+			 e.printStackTrace();
+		 }
+	 }
+	 Sound.setVolumes(music, effects);
  }
  
  public static String loadGame(int encode) {

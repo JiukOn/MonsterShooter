@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
 import com.jiukon.main.Lap;
+import com.jiukon.main.Sfx;
 import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
@@ -26,6 +27,7 @@ public class BearBurrow extends BearAttack {
 	private static final int BEST_GAP = 26;
 	private static final int TRAIL = 14;
 	private static final int TRAIL_STEP = 5;
+	private static final int DIG_SOUND_TICKS = 20;
 	private static final int GROUND = 44;
 	private static final Color DIRT = new Color(70, 92, 58);
 	private static final Color DIRT_LIGHT = new Color(122, 150, 92);
@@ -43,7 +45,7 @@ public class BearBurrow extends BearAttack {
 
 	public BearBurrow(Enemy3 bear) {
 		super(bear);
-		Sound.BossHurtSound.play();
+		Sound.play(Sfx.SINK);
 	}
 
 	@Override
@@ -80,6 +82,9 @@ public class BearBurrow extends BearAttack {
 	}
 
 	private void dig() {
+		if(digTicks % DIG_SOUND_TICKS == 0) {
+			Sound.playVaried(Sfx.DIG);
+		}
 		if(digTicks % TRAIL_STEP == 0) {
 			for(int i = TRAIL - 1; i > 0; i--) {
 				trailX[i] = trailX[i - 1];
@@ -99,6 +104,7 @@ public class BearBurrow extends BearAttack {
 			bear.x = exit[0];
 			bear.y = exit[1];
 			start(Step.WARN);
+			Sound.play(Sfx.RISE_WARNING);
 		}
 	}
 
@@ -127,6 +133,7 @@ public class BearBurrow extends BearAttack {
 			bear.y = exit[1];
 		}
 		start(Step.RISE);
+		Sound.play(Sfx.RISE);
 		bear.surface();
 	}
 

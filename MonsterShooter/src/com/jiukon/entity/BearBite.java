@@ -5,6 +5,8 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 
 public class BearBite extends BearAttack {
 
@@ -38,6 +40,7 @@ public class BearBite extends BearAttack {
 	public BearBite(Enemy3 bear) {
 		super(bear);
 		aim();
+		Sound.play(Sfx.BITE_WARNING);
 	}
 
 	private void aim() {
@@ -45,6 +48,9 @@ public class BearBite extends BearAttack {
 	}
 
 	private void start(Step next) {
+		if(step == Step.LUNGE) {
+			Sound.play(Sfx.BITE);
+		}
 		step = next;
 		ticks = 0;
 	}

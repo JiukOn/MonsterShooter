@@ -7,6 +7,8 @@ import java.util.List;
 
 import com.jiukon.main.Game;
 import com.jiukon.main.Lap;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 import com.jiukon.world.World;
 
 public class Enemy3 extends Ghost {
@@ -237,6 +239,25 @@ public class Enemy3 extends Ghost {
 		}
 		goalX = best % World.WIDTH * World.TILES_SIZE;
 		goalY = best / World.WIDTH * World.TILES_SIZE;
+	}
+
+	@Override
+	protected void hurt(int damage) {
+		boolean wasFurious = isFurious();
+		super.hurt(damage);
+		if(!wasFurious && isFurious() && life > 0) {
+			Sound.play(Sfx.FURY);
+		}
+	}
+
+	@Override
+	protected Sfx hurtSound() {
+		return Sfx.BEAR_HURT;
+	}
+
+	@Override
+	protected Sfx deathSound() {
+		return Sfx.BEAR_DEATH;
 	}
 
 	@Override

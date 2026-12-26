@@ -4,6 +4,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 
 public class Enemy4 extends Ghost {
 
@@ -12,10 +14,12 @@ public class Enemy4 extends Ghost {
 	private static final double SWING = 1.1;
 	private static final int HOP = 28;
 
+	private boolean chasing = false;
 	private double phase = Game.rand.nextDouble() * Math.PI * 2;
 
 	public Enemy4(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, 1, 2, 1, 48, 160, 0, 176, 16, 176);
+		pitch = 1.35;
 	}
 
 	@Override
@@ -25,7 +29,12 @@ public class Enemy4 extends Ghost {
 
 	@Override
 	protected void act() {
-		if(seesPlayer(SIGHT)) {
+		boolean saw = chasing;
+		chasing = seesPlayer(SIGHT);
+		if(chasing) {
+			if(!saw) {
+				Sound.playVaried(Sfx.GHOST_GIGGLE);
+			}
 			phase += 0.1;
 			stepAngle(playerAngle() + Math.sin(phase) * SWING, SPEED);
 		}else {

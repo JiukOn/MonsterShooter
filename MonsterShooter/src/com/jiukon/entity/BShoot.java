@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.Theme;
 import com.jiukon.world.World;
@@ -51,6 +53,7 @@ public class BShoot extends Entity{
 				return;
 			}
 			bounces--;
+			Sound.playVaried(Sfx.BOUNCE);
 			boolean wallX = touchesWall(nextX, y);
 			boolean wallY = touchesWall(x, nextY);
 			if(wallX || !wallY) {

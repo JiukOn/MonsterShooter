@@ -6,6 +6,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 
 public class Enemy7 extends Ghost {
@@ -29,6 +31,7 @@ public class Enemy7 extends Ghost {
 
 	public Enemy7(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, 5, 5, 3, 0, 544, 16, 544, 32, 544);
+		pitch = 0.95;
 	}
 
 	@Override
@@ -62,6 +65,7 @@ public class Enemy7 extends Ghost {
 		}
 		if(wait == 0 && playerDistance() < SHOCK_START) {
 			charge = CHARGE_TICKS;
+			Sound.play(Sfx.SHOCK_WARNING);
 			return;
 		}
 		swim = (swim + 1) % SWIM_TICKS;
@@ -72,6 +76,7 @@ public class Enemy7 extends Ghost {
 	private void shock() {
 		flash = FLASH_TICKS;
 		wait = WAIT_TICKS;
+		Sound.play(Sfx.SHOCK);
 		if(seesPlayer(SHOCK_RADIUS)) {
 			Game.player.hurt(SHOCK_DAMAGE);
 			recoil(recoilDistance());
@@ -82,6 +87,7 @@ public class Enemy7 extends Ghost {
 	protected void interrupt() {
 		if(charge > 0) {
 			charge = 0;
+			Sound.stop(Sfx.SHOCK_WARNING);
 			wait = WAIT_TICKS;
 		}
 	}

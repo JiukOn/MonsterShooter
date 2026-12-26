@@ -4,7 +4,6 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import com.jiukon.main.Game;
-import com.jiukon.main.Sound;
 
 public class Enemy1 extends Ghost {
 
@@ -20,11 +19,5 @@ public class Enemy1 extends Ghost {
 	@Override
 	protected void act() {
 		chase(0.4, 80);
-	}
-
-	@Override
-	protected void hurt(int damage) {
-		Sound.EnemyHurtSound.play();
-		super.hurt(damage);
 	}
 }

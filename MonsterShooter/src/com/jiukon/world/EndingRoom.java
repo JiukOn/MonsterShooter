@@ -9,6 +9,8 @@ import com.jiukon.entity.Entity;
 import com.jiukon.entity.Gun;
 import com.jiukon.main.Game;
 import com.jiukon.main.Menu;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 
 public class EndingRoom extends World {
 
@@ -147,6 +149,7 @@ public class EndingRoom extends World {
 	public void skipCredits() {
 		if(creditsTicks > FADE_TICKS) {
 			creditsTicks = Math.max(creditsTicks, CREDITS_TICKS - FADE_TICKS);
+			Sound.stop(Sfx.CREDITS);
 		}
 	}
 
@@ -156,9 +159,11 @@ public class EndingRoom extends World {
 			creditsTicks++;
 		}else if(Game.player.getY() <= (BOSS_ROW + BOSS_TILES) * TILES_SIZE + CREDITS_DISTANCE) {
 			creditsTicks = 1;
+			Sound.play(Sfx.CREDITS);
 		}
 		if(creditsTicks >= CREDITS_TICKS) {
 			Game.startNextLap();
+			Sound.play(Sfx.NEXT_LEVEL);
 		}
 	}
 

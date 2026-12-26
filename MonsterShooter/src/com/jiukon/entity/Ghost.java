@@ -9,6 +9,8 @@ import java.util.List;
 import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
 import com.jiukon.main.Lap;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
 
@@ -26,6 +28,7 @@ public abstract class Ghost extends Entity {
 	private static final Color SLIME_LIGHT = new Color(196, 255, 140);
 
 	protected int life;
+	protected double pitch = 1;
 	protected boolean isDamage = false;
 	protected int maskx = 8, masky = 8, maskw = 10, maskh = 10;
 
@@ -73,6 +76,7 @@ public abstract class Ghost extends Entity {
 		if(life <= 0) {
 			DestroySelf();
 			UI.Points += points * Game.player.life;
+			Sound.playVaried(deathSound(), pitch);
 		}
 	}
 
@@ -225,6 +229,15 @@ public abstract class Ghost extends Entity {
 	protected void hurt(int damage) {
 		isDamage = true;
 		life -= damage;
+		Sound.playVaried(hurtSound(), pitch);
+	}
+
+	protected Sfx hurtSound() {
+		return Sfx.GHOST_HURT;
+	}
+
+	protected Sfx deathSound() {
+		return Sfx.GHOST_DEATH;
 	}
 
 	public void burn(int times) {

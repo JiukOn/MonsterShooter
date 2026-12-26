@@ -169,6 +169,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	//menu
     	menu = new Menu();
     	Menu.loadRecord();
+    	Menu.loadVolumes();
      	
     }
     
@@ -248,8 +249,14 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			     CUR_LEVEL = 1;
 			     UI.Points = UI.lapStart;
 			     showMessage("Boss needs " + Lap.bossGoal() + " points - Try again");
+			     Sound.play(Sfx.TRY_AGAIN);
 			    }
 			 }
+		 if(CUR_LEVEL > MAX_LEVEL) {
+			 Sound.play(Sfx.VICTORY);
+		    }else if(CUR_LEVEL > 1) {
+			 Sound.play(Sfx.NEXT_LEVEL);
+		    }
 		 if(CUR_LEVEL > MAX_LEVEL && bossWins == 0) {
 			 startEnding();
 		    }else if(CUR_LEVEL > MAX_LEVEL) {
@@ -301,7 +308,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		Gun levelGun = levelInventory.getEquipped();
 		int[] values = {CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
 				levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart,bossWins};
-		return Menu.saveGame(names,values,10) ? "Game saved - " + levelName() : "Could not save the game";
+		boolean saved = Menu.saveGame(names,values,10);
+		Sound.play(saved ? Sfx.SAVE : Sfx.ERROR);
+		return saved ? "Game saved - " + levelName() : "Could not save the game";
 	}
 	
 	public void render() {
@@ -460,6 +469,13 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 				menu.down = true;
 			}
 		  }
+		if(gameStatus != "Run") {
+			if(e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_A) {
+				menu.left = true;
+			}else if(e.getKeyCode() == KeyEvent.VK_RIGHT || e.getKeyCode() == KeyEvent.VK_D) {
+				menu.right = true;
+			}
+		}
 		if(e.getKeyCode() == KeyEvent.VK_X) {
 			if(gameStatus == "Run") {
 			player.Shoot = true;
@@ -476,6 +492,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		if(e.getKeyCode() == KeyEvent.VK_P || e.getKeyCode() == KeyEvent.VK_ESCAPE) {
 			if(gameStatus == "Run") {
 				Menu.pause = true;
+				Sound.play(Sfx.PAUSE);
 				gameStatus = "Menu";
 			}else {
 				menu.back = true;
@@ -487,6 +504,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			}
 		}
 		if(gameStatus == "Run") {
+			Gun before = player.inventory.getEquipped();
 			if(e.getKeyCode() == KeyEvent.VK_R) {
 				player.reload();
 			}else if(e.getKeyCode() == KeyEvent.VK_Q) {
@@ -496,6 +514,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			}else if(e.getKeyCode() >= KeyEvent.VK_1 && e.getKeyCode() <= KeyEvent.VK_7) {
 				player.inventory.equip(e.getKeyCode() - KeyEvent.VK_1);
 			}
+			playSwitch(before);
 		}
 		if(e.getKeyCode() == KeyEvent.VK_F) {
 			if(gameStatus == "Run") {
@@ -549,7 +568,15 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 
 	public void mouseWheelMoved(MouseWheelEvent e) {
 		if(gameStatus == "Run" && e.getWheelRotation() != 0) {
+			Gun before = player.inventory.getEquipped();
 			player.inventory.cycle(e.getWheelRotation() > 0 ? 1 : -1);
+			playSwitch(before);
+		}
+	}
+
+	private void playSwitch(Gun before) {
+		if(player.inventory.getEquipped() != before) {
+			Sound.play(Sfx.SWITCH_WEAPON);
 		}
 	}
 

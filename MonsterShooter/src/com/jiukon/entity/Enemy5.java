@@ -4,6 +4,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Sfx;
+import com.jiukon.main.Sound;
 
 public class Enemy5 extends Ghost {
 
@@ -16,6 +18,7 @@ public class Enemy5 extends Ghost {
 
 	public Enemy5(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, 6, 4, 3, 0, 400, 16, 400, 32, 400);
+		pitch = 0.75;
 	}
 
 	@Override
@@ -30,6 +33,7 @@ public class Enemy5 extends Ghost {
 		if(Math.hypot(x - fireX, y - fireY) >= FIRE_GAP) {
 			if(playerDistance() < FIRE_SIGHT) {
 				Game.fires.add(new Fire((int) fireX, (int) fireY));
+				Sound.playVaried(Sfx.FLAME);
 			}
 			fireX = x;
 			fireY = y;
