@@ -164,7 +164,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     }
     
     public void initFrame(){
-    	frame = new JFrame("MonsterShooter");
+    	frame = new JFrame("Monster Shoter");
     	frame.add(this);
     	frame.setResizable(false);
     	 frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

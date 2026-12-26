@@ -253,7 +253,7 @@ public class Menu {
 	 switch(screen) {
 	 case MAIN:
 		 drawTrio(g, 104, Game.spritesheet.getSprite(0, 16, 16, 16));
-		 drawTitle(g, "Monster Shooter", 256, 76f);
+		 drawTitle(g, "Monster Shoter", 256, 76f);
 		 footer = UI.maxPoints > 0 ? "Record: " + UI.maxPoints : "";
 		 break;
 	 case PAUSE:
