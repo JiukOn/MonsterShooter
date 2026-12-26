@@ -41,6 +41,7 @@ import com.jiukon.entity.Player;
 import com.jiukon.graficos.CrtScreen;
 import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
+import com.jiukon.world.EndingRoom;
 import com.jiukon.world.World;
 
 public class Game extends Canvas implements Runnable, KeyListener, MouseListener, MouseMotionListener, MouseWheelListener {
@@ -75,6 +76,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     
     public static int CUR_LEVEL = 1;
     public static final int MAX_LEVEL = 20;
+    public static final int ENDING_LEVEL = MAX_LEVEL + 1;
     public static final int BOSS_MIN_POINTS = 28500;
     public static int bossWins = 0;
     public static int levelPoints = 0;
@@ -207,6 +209,14 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			if(messageTicks > 0) {
 				messageTicks--;
 			}
+			EndingRoom ending = getEnding();
+			if(ending != null) {
+				ending.tick();
+				if(!ending.isShowingCredits()) {
+					player.tick();
+				}
+				return;
+			}
 	 for(int i = 0; i < entities.size(); i++) {
 		 Entity e = entities.get(i);
 		 e.tick();
@@ -226,7 +236,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			     showMessage("Boss needs " + Lap.bossGoal() + " points - Try again");
 			    }
 			 }
-		 if(CUR_LEVEL > MAX_LEVEL) {
+		 if(CUR_LEVEL > MAX_LEVEL && bossWins == 0) {
+			 startEnding();
+		    }else if(CUR_LEVEL > MAX_LEVEL) {
 			 startNextLap();
 		    }else {
 			 World.nextLevel("Map" + CUR_LEVEL + ".png");
@@ -235,6 +247,20 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		}else {
 			menu.tick();
 		}
+	}
+	
+	public static EndingRoom getEnding() {
+		return world instanceof EndingRoom ? (EndingRoom) world : null;
+	}
+	
+	private static void startEnding() {
+		CUR_LEVEL = ENDING_LEVEL;
+		messageTicks = 0;
+		World.restartLevel("", (int) Math.ceil(player.life), player.ammo, player.inventory);
+	}
+	
+	public static String levelName() {
+		return CUR_LEVEL == ENDING_LEVEL ? "The End" : "Level " + CUR_LEVEL;
 	}
 	
 	public static void startNextLap() {
@@ -261,7 +287,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		Gun levelGun = levelInventory.getEquipped();
 		int[] values = {CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
 				levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart,bossWins};
-		return Menu.saveGame(names,values,10) ? "Game saved - Level " + CUR_LEVEL : "Could not save the game";
+		return Menu.saveGame(names,values,10) ? "Game saved - " + levelName() : "Could not save the game";
 	}
 	
 	public void render() {
@@ -284,11 +310,17 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			 shoots.get(i).render(g);
 		 }
 		 
-	  ui.render(g);
+		EndingRoom ending = getEnding();
+		if(ending == null) {
+			ui.render(g);
+		}
 		g = screen.getGraphics();
 		g.drawImage(image,0,0,Width*Scale,Height*Scale,null);
 		
 		if(gameStatus == "Run") {
+			if(ending != null) {
+				ending.renderScreen(g);
+			}
 			renderMessages(g);
 		}else {
 			menu.render(g);
@@ -411,6 +443,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		if(e.getKeyCode() == KeyEvent.VK_ENTER || e.getKeyCode() == KeyEvent.VK_SPACE) {
 			if(gameStatus != "Run") {
 				menu.enter = true;
+			}else if(getEnding() != null) {
+				getEnding().skipCredits();
 			}
 		}
 		if(e.getKeyCode() == KeyEvent.VK_P || e.getKeyCode() == KeyEvent.VK_ESCAPE) {

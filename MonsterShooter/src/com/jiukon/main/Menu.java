@@ -258,7 +258,7 @@ public class Menu {
 		 break;
 	 case PAUSE:
 		 drawTitle(g, "Paused", 150, 76f);
-		 drawLine(g, (Game.bossWins > 0 ? "Lap " + (Game.bossWins + 1) + " - " : "") + "Level " + Game.CUR_LEVEL + " - Score " + UI.Points, 212, KEY);
+		 drawLine(g, (Game.bossWins > 0 ? "Lap " + (Game.bossWins + 1) + " - " : "") + Game.levelName() + " - Score " + UI.Points, 212, KEY);
 		 break;
 	 case GAME_OVER:
 		 drawTrio(g, 104, Entity.ENEMY1_EN);
@@ -309,7 +309,7 @@ public class Menu {
 	 g.drawImage(sprite, x, y, SPRITE_SIZE, SPRITE_SIZE, null);
  }
  
- private static void drawTitle(Graphics g, String text, int y, float size) {
+ public static void drawTitle(Graphics g, String text, int y, float size) {
 	 g.setFont(Game.MeltedMonster.deriveFont(size));
 	 int top = y - (int) (size * 0.7f);
 	 int band = (int) (size * 0.3f);
@@ -481,7 +481,7 @@ public class Menu {
 	 }catch(NumberFormatException e) {
 		 return false;
 	 }
-	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0 || lapStart < 0 || lapStart > points) {
+	 if(level < 1 || level > Game.ENDING_LEVEL || life < 1 || life > 100 || ammo < 0 || lapStart < 0 || lapStart > points) {
 		 return false;
 	 }
 	 Inventory inventory = weapons < 0 ? World.inventoryAt(level) : Inventory.fromCode(weapons, slot);

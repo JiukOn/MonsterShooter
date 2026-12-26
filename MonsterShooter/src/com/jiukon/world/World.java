@@ -34,6 +34,9 @@ public class World {
 	public static int WIDTH, HEIGHT;
 	public static final int TILES_SIZE = 16;
 
+	protected World() {
+	}
+
 	public World(String path) {
 		try {
 			BufferedImage map = ImageIO.read(getClass().getResource(path));
@@ -254,7 +257,7 @@ public class World {
 		Game.levelAmmo = ammo;
 		Game.levelInventory = inventory.copy();
 		Game.entities.add(Game.player);
-    	Game.world = new World("/" + level);
+    	Game.world = Game.CUR_LEVEL == Game.ENDING_LEVEL ? new EndingRoom() : new World("/" + level);
      	return;
 	}
 	

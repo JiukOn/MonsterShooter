@@ -143,7 +143,7 @@ updateCamera();
 
 private void fire(int px, int py, double dx, double dy) {
 	Gun gun = inventory.getEquipped();
-	if(gun == null || reloading != null || getLoaded(gun) == 0) {
+	if(gun == null || Game.getEnding() != null || reloading != null || getLoaded(gun) == 0) {
 		return;
 	}
 	clips[gun.ordinal()] = getLoaded(gun) - 1;
