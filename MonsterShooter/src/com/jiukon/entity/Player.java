@@ -54,7 +54,7 @@ public class Player extends Entity {
 	
 	public boolean Shoot = false, MouseShoot = false;
 	public boolean shootHeld = false, mouseHeld = false;
-	public int mx,my;
+	public double mx,my;
 
 	public Player(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, sprite);
@@ -127,13 +127,10 @@ public void tick() {
 	if(cooldown > 0) {
 		cooldown--;
 	}else if(MouseShoot || mouseHeld) {
-		int px = dir == right_dir ? 16 : -6;
-		int py = 10;
-		double angle = Math.atan2(my - (this.getY()+py - Camera.y),mx - (this.getX()+px - Camera.x));
-		fire(px, py, Math.cos(angle), Math.sin(angle));
+		fire(dir == right_dir ? 16 : -6, 10, true);
 		MouseShoot = false;
 	}else if(Shoot || shootHeld) {
-		fire(dir == right_dir ? 18 : -8, 8, dir == right_dir ? 1 : -1, 0);
+		fire(dir == right_dir ? 18 : -8, 8, false);
 		Shoot = false;
 	}
 	
@@ -172,7 +169,7 @@ public int moveY() {
 	return up ? -1 : down ? 1 : 0;
 }
 
-private void fire(int px, int py, double dx, double dy) {
+private void fire(int px, int py, boolean atMouse) {
 	Gun gun = inventory.getEquipped();
 	if(gun == null || Game.getEnding() != null || reloading != null) {
 		return;
@@ -190,6 +187,14 @@ private void fire(int px, int py, double dx, double dy) {
 	if(World.hitsWall(startX, startY, gun.shotSize, gun.shotSize)) {
 		startX = this.getX() + (width - gun.shotSize) / 2;
 		startY = this.getY() + (height - gun.shotSize) / 2;
+	}
+	double dx = dir == right_dir ? 1 : -1;
+	double dy = 0;
+	if(atMouse) {
+		double half = gun.shotSize / 2.0;
+		double angle = Math.atan2(my + Camera.y - startY - half, mx + Camera.x - startX - half);
+		dx = Math.cos(angle);
+		dy = Math.sin(angle);
 	}
 	if(gun == Gun.TRUMPET) {
 		double angle = Math.atan2(dy, dx);

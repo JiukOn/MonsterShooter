@@ -1,6 +1,7 @@
 package com.jiukon.graficos;
 
 import java.awt.Point;
+import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.stream.IntStream;
@@ -74,9 +75,12 @@ public class CrtScreen {
 	}
 
 	public Point toGame(int x, int y) {
-		double px = clamp(curveX(x, y), 0, width - 1);
-		double py = clamp(curveY(x, y), 0, height - 1);
-		return new Point((int) (px / scale), (int) (py / scale));
+		Point2D.Double point = toScreen(x, y);
+		return new Point((int) (point.x / scale), (int) (point.y / scale));
+	}
+
+	public Point2D.Double toScreen(int x, int y) {
+		return new Point2D.Double(clamp(curveX(x, y), 0, width - 1), clamp(curveY(x, y), 0, height - 1));
 	}
 
 	private double curveX(int x, int y) {
