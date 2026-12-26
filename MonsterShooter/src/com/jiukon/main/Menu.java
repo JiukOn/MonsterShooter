@@ -258,7 +258,7 @@ public class Menu {
 		 break;
 	 case PAUSE:
 		 drawTitle(g, "Paused", 150, 76f);
-		 drawLine(g, "Level " + Game.CUR_LEVEL + " - Score " + UI.Points, 212, KEY);
+		 drawLine(g, (Game.bossWins > 0 ? "Lap " + (Game.bossWins + 1) + " - " : "") + "Level " + Game.CUR_LEVEL + " - Score " + UI.Points, 212, KEY);
 		 break;
 	 case GAME_OVER:
 		 drawTrio(g, 104, Entity.ENEMY1_EN);
@@ -440,6 +440,7 @@ public class Menu {
 	 int weapons = -1;
 	 int slot = -1;
 	 int lapStart = 0;
+	 int wins = -1;
 	 try {
 		 String[] spl = str.split("/");
 		 for(int i = 0; i < spl.length; i++) {
@@ -472,6 +473,9 @@ public class Menu {
 			 case "Lap":
 				 lapStart = Integer.parseInt(spl2[1]);
 				 break;
+			 case "Wins":
+				 wins = Integer.parseInt(spl2[1]);
+				 break;
 			 }
 		 }
 	 }catch(NumberFormatException e) {
@@ -485,7 +489,14 @@ public class Menu {
 		 return false;
 	 }
 	 
+	 if(wins < 0) {
+		 wins = 0;
+		 points -= lapStart;
+		 lapStart = 0;
+	 }
+	 
 	 newRecord = false;
+	 Game.bossWins = wins;
 	 UI.maxPoints = Math.max(UI.maxPoints, maxPoints);
 	 UI.Points = points;
 	 UI.lapStart = lapStart;

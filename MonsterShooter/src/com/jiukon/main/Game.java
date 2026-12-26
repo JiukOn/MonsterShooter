@@ -76,6 +76,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public static int CUR_LEVEL = 1;
     public static final int MAX_LEVEL = 20;
     public static final int BOSS_MIN_POINTS = 28500;
+    public static int bossWins = 0;
     public static int levelPoints = 0;
     public static int levelLife = 100;
     public static int levelAmmo = 0;
@@ -219,26 +220,33 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 Menu.updateRecord();
 		 CUR_LEVEL ++;
 		 if(CUR_LEVEL == MAX_LEVEL) {
-			    if(UI.getLapPoints() < BOSS_MIN_POINTS) {
+			    if(UI.Points < Lap.bossGoal()) {
 			     CUR_LEVEL = 1;
-			     showMessage("Boss needs " + BOSS_MIN_POINTS + " points - Try again");
+			     UI.Points = UI.lapStart;
+			     showMessage("Boss needs " + Lap.bossGoal() + " points - Try again");
 			    }
 			 }
 		 if(CUR_LEVEL > MAX_LEVEL) {
-			 CUR_LEVEL = 1;
+			 startNextLap();
+		    }else {
+			 World.nextLevel("Map" + CUR_LEVEL + ".png");
 		    }
-		 if(CUR_LEVEL == 1) {
-			 UI.lapStart = UI.Points;
-		 }
-		 String newWorld = "Map" + CUR_LEVEL + ".png";
-		 World.nextLevel(newWorld);
 	      }
 		}else {
 			menu.tick();
 		}
 	}
 	
+	public static void startNextLap() {
+		bossWins++;
+		CUR_LEVEL = 1;
+		UI.lapStart = UI.Points;
+		World.nextLevel("Map1.png");
+		showMessage("Lap " + (bossWins + 1) + " - Stronger enemies!");
+	}
+	
 	public static void startNewGame() {
+		bossWins = 0;
 		UI.Points = 0;
 		UI.lapStart = 0;
 		CUR_LEVEL = 1;
@@ -249,10 +257,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	}
 	
 	public static String saveProgress() {
-		String[] names = {"Map","Score","Points","Life","Ammo","Weapons","Slot","Lap"};
+		String[] names = {"Map","Score","Points","Life","Ammo","Weapons","Slot","Lap","Wins"};
 		Gun levelGun = levelInventory.getEquipped();
 		int[] values = {CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
-				levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart};
+				levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart,bossWins};
 		return Menu.saveGame(names,values,10) ? "Game saved - Level " + CUR_LEVEL : "Could not save the game";
 	}
 	

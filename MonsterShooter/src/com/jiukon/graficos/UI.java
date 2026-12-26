@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import com.jiukon.entity.Gun;
 import com.jiukon.entity.Inventory;
 import com.jiukon.main.Game;
+import com.jiukon.main.Lap;
 
 public class UI {
 
@@ -55,10 +56,6 @@ public class UI {
 		return shape;
 	}
 
-	public static int getLapPoints() {
-		return Points - lapStart;
-	}
-
 	public void render(Graphics g) {
 		renderLife(g, 9, 6);
 		renderScore(g, 9, 18);
@@ -77,13 +74,15 @@ public class UI {
 	}
 
 	private void renderScore(Graphics g, int x, int y) {
-		int points = getLapPoints();
-		boolean ready = points >= Game.BOSS_MIN_POINTS;
+		int points = Points;
+		int goal = Lap.bossGoal();
+		boolean ready = points >= goal;
+		String text = ready ? "" + points : points + "/" + goal;
+		int width = Math.max(72, PixelFont.width(text) + 19);
 		g.setColor(BACKGROUND);
-		g.fillRect(x, y, 72, 12);
+		g.fillRect(x, y, width, 12);
 		g.drawImage(ready ? bossOn : bossOff, x + 3, y + 2, null);
-		String text = ready ? "" + points : points + "/" + Game.BOSS_MIN_POINTS;
-		PixelFont.drawRight(g, text, x + 69, y + 3, ready ? BOSS_READY : Color.white);
+		PixelFont.drawRight(g, text, x + width - 3, y + 3, ready ? BOSS_READY : Color.white);
 	}
 
 	private void renderWeapon(Graphics g, int x, int y) {

@@ -5,6 +5,7 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Lap;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
 
@@ -29,7 +30,7 @@ public abstract class Ghost extends Entity {
 
 	public Ghost(int x, int y, int height, int width, BufferedImage sprite, int life) {
 		super(x, y, height, width, sprite);
-		this.life = life;
+		this.life = Lap.life(life);
 	}
 
 	public abstract boolean isColliding(int xnext, int ynext);
