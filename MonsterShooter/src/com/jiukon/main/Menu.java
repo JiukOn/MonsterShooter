@@ -326,7 +326,7 @@ public class Menu {
 		 break;
 	 case CONTROLS_LIST:
 		 drawTitle(g, "Controls", 140, 60f);
-		 g.setFont(Game.OldBrothers.deriveFont(34f));
+		 g.setFont(Game.textFont.deriveFont(34f));
 		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, 208, 46);
 		 break;
 	 case SOUND_LIST:
@@ -345,7 +345,7 @@ public class Menu {
  
  private void drawOptions(Graphics g, Screen screen) {
 	 int selection = screen == openScreen ? currentOption : 0;
-	 g.setFont(Game.OldBrothers);
+	 g.setFont(Game.textFont);
 	 for(int i = 0; i < screen.options.length; i++) {
 		 String option = screen.options[i];
 		 int y = screen.firstLine + i * OPTION_STEP;
@@ -386,7 +386,7 @@ public class Menu {
  }
  
  public static void drawTitle(Graphics g, String text, int y, float size) {
-	 g.setFont(Game.MeltedMonster.deriveFont(size));
+	 g.setFont(Game.titleFont.deriveFont(size));
 	 int top = y - (int) (size * 0.7f);
 	 int band = (int) (size * 0.3f);
 	 for(int i = 0; i < TITLE.length; i++) {
@@ -400,7 +400,7 @@ public class Menu {
  }
  
  private static void drawLine(Graphics g, String text, int y, Color color) {
-	 g.setFont(Game.OldBrothers.deriveFont(34f));
+	 g.setFont(Game.textFont.deriveFont(34f));
 	 g.setColor(color);
 	 drawCentered(g, text, y);
  }

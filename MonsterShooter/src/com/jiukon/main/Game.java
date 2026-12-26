@@ -96,11 +96,11 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
    
     public static Spritesheet spritesheet;
 
-    public InputStream stream = ClassLoader.getSystemClassLoader().getResourceAsStream("OldBrothers.ttf");
-    public static Font OldBrothers;
+    public InputStream stream = ClassLoader.getSystemClassLoader().getResourceAsStream("MonsterText.ttf");
+    public static Font textFont;
     
-    public InputStream stream2 = ClassLoader.getSystemClassLoader().getResourceAsStream("MeltedMonster.ttf");
-    public static Font MeltedMonster;
+    public InputStream stream2 = ClassLoader.getSystemClassLoader().getResourceAsStream("MonsterTitle.ttf");
+    public static Font titleFont;
     
     public static Player  player;
     public static UI ui;
@@ -155,7 +155,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     
     	//novas fontes
     	try {
-			OldBrothers = Font.createFont(Font.TRUETYPE_FONT, stream).deriveFont(40f);
+			textFont = Font.createFont(Font.TRUETYPE_FONT, stream).deriveFont(40f);
 		} catch (FontFormatException e) {
 			e.printStackTrace();
 		} catch (IOException e) {
@@ -163,7 +163,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		}
     	
     	try {
-			MeltedMonster = Font.createFont(Font.TRUETYPE_FONT, stream2).deriveFont(60f);
+			titleFont = Font.createFont(Font.TRUETYPE_FONT, stream2).deriveFont(60f);
 		} catch (FontFormatException e) {
 			e.printStackTrace();
 		} catch (IOException e) {
@@ -391,14 +391,14 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	
 	private void renderMessages(Graphics g) {
 		if(messageTicks > 0) {
-			g.setFont(OldBrothers.deriveFont(34f));
+			g.setFont(textFont.deriveFont(34f));
 			int width = Menu.textWidth(g, message);
 			renderBand(g, (SCREEN_WIDTH - width) / 2, MESSAGE_LINE, width, 0);
 			g.setColor(Menu.TEXT);
 			Menu.drawCentered(g, message, MESSAGE_LINE);
 		}
 		if(CUR_LEVEL == 1 && player.inventory.getEquipped() == null) {
-			g.setFont(OldBrothers.deriveFont(30f));
+			g.setFont(textFont.deriveFont(30f));
 			int width = Menu.columnsWidth(g, HINT);
 			int x = SCREEN_WIDTH - 60 - width;
 			renderBand(g, x, HINT_LINE, width, (HINT.length - 1) * HINT_STEP);

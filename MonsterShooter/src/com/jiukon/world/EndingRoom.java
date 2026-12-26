@@ -178,7 +178,7 @@ public class EndingRoom extends World {
 		shade(g, CREDITS_SHADE * Math.min(creditsTicks, FADE_TICKS) / FADE_TICKS);
 		int top = SCREEN_HEIGHT - (int) (creditsTicks * CREDITS_SPEED);
 		Menu.drawTitle(g, "Monster Shoter", top + 60, 76f);
-		g.setFont(Game.OldBrothers);
+		g.setFont(Game.textFont);
 		g.setColor(Menu.TEXT);
 		Menu.drawCentered(g, "A game by Jiuk", top + 160);
 		Menu.drawCentered(g, "Bad Joke Indie", top + 260);
