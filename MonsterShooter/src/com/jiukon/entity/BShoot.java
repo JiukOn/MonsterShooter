@@ -77,7 +77,7 @@ public class BShoot extends Entity{
 		Ghost target = null;
 		double nearest = CHASE_DISTANCE;
 		for(Entity entity : Game.entities) {
-			if(entity instanceof Ghost) {
+			if(entity instanceof Ghost && !((Ghost) entity).isHidden()) {
 				double distance = Math.hypot(offsetX(entity), offsetY(entity));
 				if(distance < nearest && seesThrough(entity, distance)) {
 					nearest = distance;
@@ -135,7 +135,7 @@ public class BShoot extends Entity{
 	private void spreadFire(Ghost target) {
 		target.burn(BURN_TIMES);
 		for(Entity entity : Game.entities) {
-			if(entity instanceof Ghost) {
+			if(entity instanceof Ghost && !((Ghost) entity).isHidden()) {
 				double distance = Math.hypot(offsetX(entity), offsetY(entity));
 				if(distance <= FIRE_RADIUS && seesThrough(entity, distance)) {
 					((Ghost) entity).burn(BURN_TIMES);

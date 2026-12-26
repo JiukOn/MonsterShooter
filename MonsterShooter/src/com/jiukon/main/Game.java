@@ -319,6 +319,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			 fires.get(i).render(g);
 		 }
 		 
+		 for(int i = 0; i < enemies3.size(); i++) {
+			 enemies3.get(i).renderGround(g);
+		 }
+		 
 		 for(int i = 0; i < entities.size(); i++) {
 			 Entity e = entities.get(i);
 			 e.render(g);
@@ -579,4 +583,4 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		
 	}
 
-} 
+} 

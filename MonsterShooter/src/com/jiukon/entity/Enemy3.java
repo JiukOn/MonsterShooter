@@ -1,5 +1,6 @@
 package com.jiukon.entity;
 
+import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.List;
@@ -10,14 +11,28 @@ import com.jiukon.world.World;
 
 public class Enemy3 extends Ghost {
 
+	public enum Mouth { NORMAL, WIDE, SHUT }
+
 	public static final int SIZE = 48;
-	private static final int MAX_LIFE = 140;
+	private static final int MAX_LIFE = 175;
 	private static final double SPEED = 0.36;
 	private static final double FURY_SPEED = 0.44;
 	private static final int TILES = SIZE / World.TILES_SIZE;
 	private static final int PATH_TICKS = 15;
 	private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
+	private static final int FIRST_WAIT = 150;
+	private static final int WAIT_TICKS = 110;
+	private static final int FURY_WAIT_TICKS = 70;
+	private static final int BITE_WAIT_TICKS = 25;
+	private static final int REPEAT_CHANCE = 25;
+
+	private final BufferedImage[] wide = {sprite(640), sprite(688)};
+	private final BufferedImage[] shut = {sprite(736), sprite(784)};
+	private BearAttack attack;
+	private int wait = FIRST_WAIT;
+	private int biteWait = 0;
+	private boolean burrowNext = false;
 	private int pathTicks = 0;
 	private boolean direct = true;
 	private int goalX, goalY;
@@ -38,9 +53,100 @@ public class Enemy3 extends Ghost {
 		return Game.enemies3;
 	}
 
+	private static BufferedImage sprite(int y) {
+		return Game.spritesheet.getSprite(0, y, SIZE, SIZE);
+	}
+
+	private boolean isFurious() {
+		return life <= fullLife / 2;
+	}
+
+	@Override
+	public void tick() {
+		if(attack == null) {
+			wait = Math.max(0, wait - 1);
+			biteWait = Math.max(0, biteWait - 1);
+		}
+		super.tick();
+	}
+
 	@Override
 	protected void act() {
-		double speed = life <= fullLife / 2 ? FURY_SPEED : SPEED;
+		if(attack == null) {
+			attack = chooseAttack();
+		}
+		if(attack == null) {
+			hunt();
+		}else if(attack.tick()) {
+			if(attack instanceof BearBite) {
+				biteWait = BITE_WAIT_TICKS;
+			}else {
+				wait = (int) ((isFurious() ? FURY_WAIT_TICKS : WAIT_TICKS) / Lap.speed(1));
+			}
+			attack = null;
+			pathTicks = 0;
+		}
+	}
+
+	private BearAttack chooseAttack() {
+		if(biteWait == 0 && playerGap() <= BearBite.REACH - 4 && hasStraightPath()) {
+			return new BearBite(this);
+		}
+		if(wait > 0) {
+			return null;
+		}
+		boolean burrow = Game.rand.nextInt(100) < REPEAT_CHANCE ? !burrowNext : burrowNext;
+		burrowNext = !burrow;
+		return burrow ? new BearBurrow(this) : new BearBeam(this, isFurious() ? 2 : 1);
+	}
+
+	private double playerGap() {
+		double gapX = Math.max(x + maskx - Game.player.x - 16, Game.player.x - x - maskx - maskw);
+		double gapY = Math.max(y + masky - Game.player.y - 16, Game.player.y - y - masky - maskh);
+		return Math.hypot(Math.max(0, gapX), Math.max(0, gapY));
+	}
+
+	double bodyCenterX() {
+		return x + maskx + maskw / 2.0;
+	}
+
+	double bodyCenterY() {
+		return y + masky + maskh / 2.0;
+	}
+
+	void surface() {
+		biteWait = BITE_WAIT_TICKS / 2;
+	}
+
+	@Override
+	protected boolean isAttacking() {
+		return attack != null;
+	}
+
+	@Override
+	public boolean isHidden() {
+		return attack != null && attack.isHidden();
+	}
+
+	@Override
+	protected int strikeDamage() {
+		return attack == null ? super.strikeDamage() : attack.damage(super.strikeDamage());
+	}
+
+	@Override
+	protected int recoilDistance() {
+		return attack == null ? super.recoilDistance() : 0;
+	}
+
+	@Override
+	protected void interrupt() {
+		if(attack != null) {
+			attack.hitPlayer();
+		}
+	}
+
+	private void hunt() {
+		double speed = isFurious() ? FURY_SPEED : SPEED;
 		if(pathTicks == 0) {
 			pathTicks = PATH_TICKS;
 			direct = hasStraightPath();
@@ -130,5 +236,37 @@ public class Enemy3 extends Ghost {
 	@Override
 	protected boolean canMove(int xnext, int ynext) {
 		return World.isfree(xnext, ynext + 3, SIZE, 42) && !isColliding(xnext, ynext);
+	}
+
+	@Override
+	protected BufferedImage currentSprite() {
+		Mouth mouth = attack == null ? Mouth.NORMAL : attack.mouth();
+		if(mouth == Mouth.NORMAL) {
+			return super.currentSprite();
+		}
+		return (mouth == Mouth.WIDE ? wide : shut)[isDamage ? 1 : 0];
+	}
+
+	@Override
+	protected void renderBody(Graphics g) {
+		if(attack == null) {
+			super.renderBody(g);
+		}else {
+			attack.renderBody(g, currentSprite());
+		}
+	}
+
+	public void renderGround(Graphics g) {
+		if(attack != null) {
+			attack.renderGround(g);
+		}
+	}
+
+	@Override
+	public void render(Graphics g) {
+		super.render(g);
+		if(attack != null) {
+			attack.render(g);
+		}
 	}
 }

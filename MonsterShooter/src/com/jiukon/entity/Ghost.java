@@ -59,12 +59,12 @@ public abstract class Ghost extends Entity {
 		if(restTicks > 0) {
 			restTicks--;
 		}
-		if(isCollidingwithPlayer()) {
-			if(restTicks == 0) {
-				strike();
-			}
-		}else {
-			if(pushTicks == 0 && slowTicks % 3 == 0) {
+		boolean touching = !isHidden() && isCollidingwithPlayer();
+		if(touching && restTicks == 0) {
+			strike();
+		}
+		if(!touching || isAttacking()) {
+			if(pushTicks == 0 && (slowTicks % 3 == 0 || isAttacking())) {
 				act();
 			}
 			animate();
@@ -89,6 +89,14 @@ public abstract class Ghost extends Entity {
 		interrupt();
 		restTicks = STRIKE_REST;
 		recoil(recoilDistance());
+	}
+
+	protected boolean isAttacking() {
+		return false;
+	}
+
+	public boolean isHidden() {
+		return false;
 	}
 
 	protected int strikeDamage() {
@@ -192,7 +200,11 @@ public abstract class Ghost extends Entity {
 	}
 
 	private void takeHits() {
-		for(int i = 0; i < Game.shoots.size(); i++) {
+		if(isHidden()) {
+			burnTicks = 0;
+			slowTicks = 0;
+		}
+		for(int i = 0; i < Game.shoots.size() && !isHidden(); i++) {
 			BShoot shot = Game.shoots.get(i);
 			if(shot.canHit(this) && Entity.isColliding(this, shot)) {
 				hurt(shot.damage);
@@ -251,10 +263,17 @@ public abstract class Ghost extends Entity {
 	}
 
 	public void render(Graphics g) {
-		g.drawImage(isDamage ? sprites[2] : sprites[index], this.getX() - Camera.x, this.getY() - Camera.y, null);
+		renderBody(g);
 		renderEffects(g);
 	}
 
+	protected BufferedImage currentSprite() {
+		return isDamage ? sprites[2] : sprites[index];
+	}
+
+	protected void renderBody(Graphics g) {
+		g.drawImage(currentSprite(), this.getX() - Camera.x, this.getY() - Camera.y, null);
+	}
 
 	private void renderEffects(Graphics g) {
 		int left = this.getX() - Camera.x;
