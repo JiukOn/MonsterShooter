@@ -7,7 +7,6 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -124,7 +123,7 @@ public class Menu {
  }
  
  public void tick() {
-	 saveExists = new File(SAVE_FILE).exists();
+	 saveExists = SaveFolder.file(SAVE_FILE).exists();
 	 
 	 Screen screen = currentScreen();
 	 if(screen != openScreen) {
@@ -468,8 +467,12 @@ public class Menu {
 	 }
  }
  
+ public static void prepareSaves() {
+	 SaveFolder.importOld(SAVE_FILE, RECORD_FILE, SOUND_FILE);
+ }
+ 
  public static void loadRecord() {
-	 if(!new File(RECORD_FILE).exists()) {
+	 if(!SaveFolder.file(RECORD_FILE).exists()) {
 		 return;
 	 }
 	 String[] record = readFile(RECORD_FILE, 10).split("[:/]");
@@ -485,7 +488,7 @@ public class Menu {
  public static void loadVolumes() {
 	 int music = Sound.MAX_VOLUME;
 	 int effects = Sound.MAX_VOLUME;
-	 if(new File(SOUND_FILE).exists()) {
+	 if(SaveFolder.file(SOUND_FILE).exists()) {
 		 String[] volumes = readFile(SOUND_FILE, 10).split("[:/]");
 		 try {
 			 if(volumes.length >= 4) {
@@ -505,7 +508,7 @@ public class Menu {
  
  private static String readFile(String name, int encode) {
 	 String line = "";
-	 try(BufferedReader reader = new BufferedReader(new FileReader(name))) {
+	 try(BufferedReader reader = new BufferedReader(new FileReader(SaveFolder.file(name)))) {
 		 String singleLine = null;
 		 while((singleLine = reader.readLine()) != null) {
 			 String[] trans = singleLine.split(":", 2);
@@ -606,7 +609,7 @@ public class Menu {
  }
  
  private static boolean writeFile(String name, String[] val1, int[] val2, int encode) {
-	 try(BufferedWriter write = new BufferedWriter(new FileWriter(name))) {
+	 try(BufferedWriter write = new BufferedWriter(new FileWriter(SaveFolder.file(name)))) {
 		 for(int i = 0; i < val1.length; i++) {
 			 char[] value = Integer.toString(val2[i]).toCharArray();
 			 for(int n = 0; n < value.length ; n++) {

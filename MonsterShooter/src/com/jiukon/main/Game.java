@@ -172,6 +172,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	
     	//menu
     	menu = new Menu();
+    	Menu.prepareSaves();
     	Menu.loadRecord();
     	Menu.loadVolumes();
      	

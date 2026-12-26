@@ -24,17 +24,20 @@ public class CrtScreen {
 	private final int lowHeight;
 
 	private final int[] source;
-	private final int[] fractionX;
-	private final int[] fractionY;
-	private final int[] shade;
-	private final byte[] phase;
-	private final int[][] scanline = new int[PHASES][256];
-	private final int bright = 256;
+	private final int[] weights;
+	private final int[] firstRow;
+	private final int[] lastRow;
+	private final int[] scanline = new int[PHASES * 256];
 	private final int dim = (int) (256 * (1 - MASK));
 
 	private final int[] low;
 	private final int[] lowBlur;
 	private final int[] lit;
+	private final int[] lastFrame;
+	private final int[] lastLow;
+	private final boolean[] litChanged;
+	private final boolean[] rowChanged;
+	private boolean started = false;
 	private final int[] pixels;
 	private final BufferedImage output;
 
@@ -46,13 +49,16 @@ public class CrtScreen {
 		height = lowHeight * scale;
 
 		source = new int[width * height];
-		fractionX = new int[width * height];
-		fractionY = new int[width * height];
-		shade = new int[width * height];
-		phase = new byte[width * height];
+		weights = new int[width * height];
+		firstRow = new int[height];
+		lastRow = new int[height];
 		low = new int[lowWidth * lowHeight];
 		lowBlur = new int[lowWidth * lowHeight];
 		lit = new int[width * height];
+		lastFrame = new int[width * height];
+		lastLow = new int[lowWidth * lowHeight];
+		litChanged = new boolean[height];
+		rowChanged = new boolean[height];
 		output = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		pixels = ((DataBufferInt) output.getRaster().getDataBuffer()).getData();
 
@@ -69,9 +75,45 @@ public class CrtScreen {
 		}
 		blur(low, lowBlur, lowWidth, lowHeight, 1, lowWidth);
 		blur(lowBlur, low, lowHeight, lowWidth, lowWidth, 1);
-		IntStream.range(0, height).parallel().forEach(y -> glowRow(frame, y));
+		IntStream.range(0, height).parallel().forEach(y -> updateLit(frame, y));
+		started = true;
+		System.arraycopy(low, 0, lastLow, 0, low.length);
+		for(int y = 0; y < height; y++) {
+			rowChanged[y] = hasChange(firstRow[y], lastRow[y]);
+		}
 		IntStream.range(0, height).parallel().forEach(this::screenRow);
 		return output;
+	}
+
+	private void updateLit(int[] frame, int y) {
+		int row = y * width;
+		litChanged[y] = !started || differs(frame, lastFrame, row, width) || differs(low, lastLow, lowRowAt(y) * lowWidth, lowWidth * 2);
+		if(litChanged[y]) {
+			System.arraycopy(frame, row, lastFrame, row, width);
+			glowRow(frame, y);
+		}
+	}
+
+	private boolean hasChange(int first, int last) {
+		for(int y = first; y <= last; y++) {
+			if(litChanged[y]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean differs(int[] now, int[] before, int from, int length) {
+		for(int i = from; i < from + length; i++) {
+			if(now[i] != before[i]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private int lowRowAt(int y) {
+		return (int) clamp((y - scale / 2) / scale, 0, lowHeight - 2);
 	}
 
 	public Point toGame(int x, int y) {
@@ -103,13 +145,14 @@ public class CrtScreen {
 			double gain = 1 + (full - 1) * (1 - Math.pow(light / 255.0, 2));
 			for(int p = 0; p < PHASES; p++) {
 				double distance = Math.abs((p + 0.5) / PHASES - 0.5);
-				scanline[p][light] = (int) (256 * gain * (1 - depth * distance * distance * 4));
+				scanline[p * 256 + light] = (int) (256 * gain * (1 - depth * distance * distance * 4));
 			}
 		}
 	}
 
 	private void buildCurve() {
 		for(int y = 0; y < height; y++) {
+			firstRow[y] = height;
 			for(int x = 0; x < width; x++) {
 				int i = y * width + x;
 				double px = curveX(x, y);
@@ -120,15 +163,18 @@ public class CrtScreen {
 				double cornerX = Math.max(0, Math.abs(px + 0.5 - width / 2.0) - (width / 2.0 - CORNER));
 				double cornerY = Math.max(0, Math.abs(py + 0.5 - height / 2.0) - (height / 2.0 - CORNER));
 				double edge = clamp(CORNER - Math.hypot(cornerX, cornerY), 0, 1);
-				shade[i] = (int) (256 * edge * (1 - VIGNETTE * Math.pow((u * u + v * v) / 2, 1.6)));
+				int shade = (int) (256 * edge * (1 - VIGNETTE * Math.pow((u * u + v * v) / 2, 1.6)));
 
 				px = clamp(px, 0, width - 1.001);
 				py = clamp(py, 0, height - 1.001);
 				source[i] = (int) py * width + (int) px;
-				fractionX[i] = (int) ((px - (int) px) * 256);
-				fractionY[i] = (int) ((py - (int) py) * 256);
+				int fractionX = (int) ((px - (int) px) * 256);
+				int fractionY = (int) ((py - (int) py) * 256);
 				double line = (py + 0.5) / scale;
-				phase[i] = (byte) ((line - Math.floor(line)) * PHASES);
+				int phase = (int) ((line - Math.floor(line)) * PHASES);
+				weights[i] = fractionX | fractionY << 8 | phase << 16 | shade << 20;
+				firstRow[y] = Math.min(firstRow[y], (int) py);
+				lastRow[y] = Math.max(lastRow[y], (int) py + 1);
 			}
 		}
 	}
@@ -137,7 +183,7 @@ public class CrtScreen {
 		int glow = (int) (GLOW * 256);
 		int half = scale / 2;
 		int step = 256 / scale;
-		int lowY = (int) clamp((y - half) / scale, 0, lowHeight - 2);
+		int lowY = lowRowAt(y);
 		int fy = (int) clamp((y - half - lowY * scale) * step + step / 2, 0, 256);
 		int lowRow = lowY * lowWidth;
 		int row = y * width;
@@ -159,25 +205,34 @@ public class CrtScreen {
 	}
 
 	private void screenRow(int y) {
-		int i = y * width;
-		for(int x = 0; x < width; x++, i++) {
-			if(shade[i] == 0) {
+		if(!rowChanged[y]) {
+			return;
+		}
+		int stripe = 0;
+		for(int i = y * width, end = i + width; i < end; i++) {
+			int weight = weights[i];
+			int shade = weight >>> 20;
+			if(shade == 0) {
 				pixels[i] = 0;
-				continue;
+			}else {
+				int s = source[i];
+				int top = mix(lit[s], lit[s + 1], weight & 255);
+				int bottom = mix(lit[s + width], lit[s + width + 1], weight & 255);
+				int color = mix(top, bottom, weight >> 8 & 255);
+				int r = color >> 16 & 255;
+				int g = color >> 8 & 255;
+				int b = color & 255;
+				int light = scanline[(weight >> 16 & 15) << 8 | (r * 2 + g * 5 + b) >> 3] * shade >> 8;
+				int dark = light * dim;
+				light <<= 8;
+				r = Math.min(255, r * (stripe == 0 ? light : dark) >> 16);
+				g = Math.min(255, g * (stripe == 1 ? light : dark) >> 16);
+				b = Math.min(255, b * (stripe == 2 ? light : dark) >> 16);
+				pixels[i] = r << 16 | g << 8 | b;
 			}
-			int s = source[i];
-			int top = mix(lit[s], lit[s + 1], fractionX[i]);
-			int bottom = mix(lit[s + width], lit[s + width + 1], fractionX[i]);
-			int color = mix(top, bottom, fractionY[i]);
-			int r = color >> 16 & 255;
-			int g = color >> 8 & 255;
-			int b = color & 255;
-			int light = scanline[phase[i]][(r * 2 + g * 5 + b) >> 3] * shade[i] >> 8;
-			int stripe = x % 3;
-			r = Math.min(255, r * light * (stripe == 0 ? bright : dim) >> 16);
-			g = Math.min(255, g * light * (stripe == 1 ? bright : dim) >> 16);
-			b = Math.min(255, b * light * (stripe == 2 ? bright : dim) >> 16);
-			pixels[i] = r << 16 | g << 8 | b;
+			if(++stripe == 3) {
+				stripe = 0;
+			}
 		}
 	}
 
@@ -199,8 +254,10 @@ public class CrtScreen {
 	}
 
 	private static int mix(int a, int b, int amount) {
-		int redBlue = ((a & 0xff00ff) * (256 - amount) + (b & 0xff00ff) * amount) >>> 8 & 0xff00ff;
-		int green = ((a & 0xff00) * (256 - amount) + (b & 0xff00) * amount) >>> 8 & 0xff00;
+		int redBlue = a & 0xff00ff;
+		int green = a & 0xff00;
+		redBlue = (redBlue << 8) + ((b & 0xff00ff) - redBlue) * amount >>> 8 & 0xff00ff;
+		green = (green << 8) + ((b & 0xff00) - green) * amount >>> 8 & 0xff00;
 		return redBlue | green;
 	}
 
