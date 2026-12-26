@@ -250,14 +250,7 @@ public class World {
 		Game.spritesheet = new Spritesheet("/SpriteSheet.png");
 		Player oldPlayer = Game.player;
 		Game.player= new Player (0,0,16,16,Game.spritesheet.getSprite(0,16,16,16));
-		Game.player.right = oldPlayer.right;
-		Game.player.left = oldPlayer.left;
-		Game.player.up = oldPlayer.up;
-		Game.player.down = oldPlayer.down;
-		Game.player.shootHeld = oldPlayer.shootHeld;
-		Game.player.mouseHeld = oldPlayer.mouseHeld;
-		Game.player.mx = oldPlayer.mx;
-		Game.player.my = oldPlayer.my;
+		Game.player.takeControls(oldPlayer);
 		Game.player.life = life;
 		Game.player.ammo = ammo;
 		Game.player.inventory = inventory;
@@ -270,4 +263,4 @@ public class World {
      	return;
 	}
 	
-}
+}

@@ -9,6 +9,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
@@ -22,8 +24,10 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import javax.swing.JFrame;
 
@@ -48,7 +52,7 @@ import com.jiukon.graficos.UI;
 import com.jiukon.world.EndingRoom;
 import com.jiukon.world.World;
 
-public class Game extends Canvas implements Runnable, KeyListener, MouseListener, MouseMotionListener, MouseWheelListener {
+public class Game extends Canvas implements Runnable, KeyListener, MouseListener, MouseMotionListener, MouseWheelListener, FocusListener {
     private static final long serialVersionUID = 1L;
     
 	public static JFrame frame;
@@ -77,6 +81,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     private static String message = "";
     private static int messageTicks = 0;
     private int idleTicks = 0;
+    private final Set<Integer> pressed = new HashSet<Integer>();
     
     public static int CUR_LEVEL = 1;
     public static final int MAX_LEVEL = 20;
@@ -124,10 +129,6 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public Game() {
   //open program
     	rand = new Random();
-    	addKeyListener(this);
-    	addMouseListener(this);
-    	addMouseMotionListener(this);
-    	addMouseWheelListener(this);
     	setCursor(GameCursor.invisible());
     	setPreferredSize(new Dimension(Width*Scale,Height*Scale));
     	initFrame();
@@ -175,6 +176,11 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	Menu.prepareSaves();
     	Menu.loadRecord();
     	Menu.loadVolumes();
+    	addKeyListener(this);
+    	addMouseListener(this);
+    	addMouseMotionListener(this);
+    	addMouseWheelListener(this);
+    	addFocusListener(this);
      	
     }
     
@@ -466,28 +472,24 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	
 	//teclado
 	public void keyPressed(KeyEvent e) {
+		boolean isNew = pressed.add(e.getKeyCode());
+		if(!isNew && !isMenuMove(e.getKeyCode())) {
+			return;
+		}
 		if(isKeyboardChoice(e.getKeyCode()) && !player.mouseHeld) {
 			cursor.hide();
 		}
-		if(e.getKeyCode() == KeyEvent.VK_RIGHT || e.getKeyCode() == KeyEvent.VK_D) {
-			player.right = true;
-		}else if(e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_A) {
-			player.left = true;
+		readDirections();
+		if(isNew) {
+			pressDirection(e.getKeyCode());
 		}
-		if(e.getKeyCode() == KeyEvent.VK_UP || e.getKeyCode() == KeyEvent.VK_W) {
-			player.up = true;
-			
-			if(gameStatus != "Run") {
+		if(gameStatus != "Run") {
+			if(e.getKeyCode() == KeyEvent.VK_UP || e.getKeyCode() == KeyEvent.VK_W) {
 				menu.up = true;
-			}
-			
-		}else if(e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_S) {
-			player.down = true;
-			
-			if(gameStatus != "Run") {
+			}else if(e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_S) {
 				menu.down = true;
 			}
-		  }
+		}
 		if(gameStatus != "Run") {
 			if(e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_A) {
 				menu.left = true;
@@ -543,6 +545,36 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 }
 		}
 		
+	private boolean isDown(int key, int otherKey) {
+		return pressed.contains(key) || pressed.contains(otherKey);
+	}
+	
+	private void readDirections() {
+		player.right = isDown(KeyEvent.VK_RIGHT, KeyEvent.VK_D);
+		player.left = isDown(KeyEvent.VK_LEFT, KeyEvent.VK_A);
+		player.up = isDown(KeyEvent.VK_UP, KeyEvent.VK_W);
+		player.down = isDown(KeyEvent.VK_DOWN, KeyEvent.VK_S);
+	}
+	
+	private void pressDirection(int key) {
+		if(gameStatus != "Run") {
+			return;
+		}
+		if(key == KeyEvent.VK_RIGHT || key == KeyEvent.VK_D) {
+			player.pressX(1);
+		}else if(key == KeyEvent.VK_LEFT || key == KeyEvent.VK_A) {
+			player.pressX(-1);
+		}else if(key == KeyEvent.VK_UP || key == KeyEvent.VK_W) {
+			player.pressY(-1);
+		}else if(key == KeyEvent.VK_DOWN || key == KeyEvent.VK_S) {
+			player.pressY(1);
+		}
+	}
+	
+	private static boolean isMenuMove(int key) {
+		return gameStatus != "Run" && isKeyboardChoice(key) && key != KeyEvent.VK_ENTER && key != KeyEvent.VK_SPACE;
+	}
+	
 	private static boolean isKeyboardChoice(int key) {
 		if(gameStatus == "Run") {
 			return key == KeyEvent.VK_X || key == KeyEvent.VK_F;
@@ -553,23 +585,21 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	}
 
    public void keyReleased(KeyEvent e) {
-	   if(e.getKeyCode() == KeyEvent.VK_RIGHT || e.getKeyCode() == KeyEvent.VK_D) {
-			player.right = false;
-		}else if(e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_A) {
-			player.left = false;
-		}
-		if(e.getKeyCode() == KeyEvent.VK_UP || e.getKeyCode() == KeyEvent.VK_W) {
-			player.up =false;
-		}else if(e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_S) {
-			player.down = false;
-		}
-		if(e.getKeyCode() == KeyEvent.VK_X || e.getKeyCode() == KeyEvent.VK_F) {
-			player.shootHeld = false;
-		}
-	
-		
-	}  
+		pressed.remove(e.getKeyCode());
+		readDirections();
+		player.shootHeld = isDown(KeyEvent.VK_X, KeyEvent.VK_F) && player.shootHeld;
+	}
    
+	public void focusGained(FocusEvent e) {
+	}
+
+	public void focusLost(FocusEvent e) {
+		pressed.clear();
+		readDirections();
+		player.shootHeld = false;
+		player.mouseHeld = false;
+	}
+
 	public void keyTyped(KeyEvent e) {
 
 	

@@ -19,6 +19,9 @@ public class Player extends Entity {
 	public int left_dir = 1;
 	public int dir = right_dir;
 	public boolean right,left,up,down;
+	public double stickX, stickY;
+	private int lastX, lastY;
+	private int tapX, tapY;
 	public double speed = 0.6;
 	
 	public double life = 100, maxlife = 100;
@@ -43,6 +46,8 @@ public class Player extends Entity {
 	private static final double WAVE_SPREAD = 0.35;
 	private static final int CLAW_GAP = 4;
 	private static final int BURN_WAIT = 45;
+	private static final int CORNER_REACH = 5;
+	private static final double STICK_AXIS = 0.38;
 	
 	private final int[] clips = new int[Gun.values().length];
 	private Gun reloading;
@@ -77,26 +82,7 @@ public class Player extends Entity {
 	}
 public void tick() {
 	moved = false;
-	if(right && World.isfree((int)(x + speed),this.getY())) {
-		moved = true;
-		dir = right_dir;
-		x+=speed;
-	
-	}else if(left && World.isfree((int)(x - speed),this.getY())) {
-		moved = true;
-		dir = left_dir;
-		x-= speed;
-
-	}
-	if(up && World.isfree(this.getX(), (int) (y- speed))) {
-		moved = true;
-		y-= speed;
-
-	}else if(down && World.isfree(this.getX(), (int) (y+ speed))) {
-		moved = true;
-		y+= speed;
-
-	}
+	walk();
 	
 	//animação do player
 	if(moved) {
@@ -127,7 +113,7 @@ public void tick() {
 	if(cooldown > 0) {
 		cooldown--;
 	}else if(MouseShoot || mouseHeld) {
-		fire(dir == right_dir ? 16 : -6, 10, true);
+		fire(muzzleX(), 10, true);
 		MouseShoot = false;
 	}else if(Shoot || shootHeld) {
 		fire(dir == right_dir ? 18 : -8, 8, false);
@@ -162,11 +148,122 @@ public void burn(int damage) {
 }
 
 public int moveX() {
-	return right ? 1 : left ? -1 : 0;
+	return direction(stickX, stickY, left, right, lastX);
 }
 
 public int moveY() {
-	return up ? -1 : down ? 1 : 0;
+	return direction(stickY, stickX, up, down, lastY);
+}
+
+private int direction(double stick, double other, boolean less, boolean more, int last) {
+	if(stick != 0 || other != 0) {
+		return Math.abs(stick) > Math.hypot(stick, other) * STICK_AXIS ? (int) Math.signum(stick) : 0;
+	}
+	return less && more && last != 0 ? last : more ? 1 : less ? -1 : 0;
+}
+
+public void pressX(int direction) {
+	lastX = direction;
+	tapX = direction;
+}
+
+public void pressY(int direction) {
+	lastY = direction;
+	tapY = direction;
+}
+
+public void takeControls(Player old) {
+	right = old.right;
+	left = old.left;
+	up = old.up;
+	down = old.down;
+	stickX = old.stickX;
+	stickY = old.stickY;
+	lastX = old.lastX;
+	lastY = old.lastY;
+	shootHeld = old.shootHeld;
+	mouseHeld = old.mouseHeld;
+	mx = old.mx;
+	my = old.my;
+}
+
+private void walk() {
+	double stepX = 0;
+	double stepY = 0;
+	if(stickX != 0 || stickY != 0) {
+		double scale = speed * Math.hypot(stickX, stickY) / Math.max(Math.abs(stickX), Math.abs(stickY));
+		stepX = stickX * scale;
+		stepY = stickY * scale;
+	}else {
+		stepX = (moveX() != 0 ? moveX() : tapX) * speed;
+		stepY = (moveY() != 0 ? moveY() : tapY) * speed;
+	}
+	tapX = 0;
+	tapY = 0;
+	
+	if(stepX != 0 && !walkX(stepX) && stepY == 0) {
+		int side = findOpening((int)(x + stepX), this.getY(), 0, 1);
+		walkY(side * Math.abs(stepX));
+	}
+	if(stepY != 0 && !walkY(stepY) && stepX == 0) {
+		int side = findOpening(this.getX(), (int)(y + stepY), 1, 0);
+		walkX(side * Math.abs(stepY));
+	}
+}
+
+private boolean walkX(double step) {
+	if(step == 0 || !World.isfree((int)(x + step), this.getY())) {
+		return false;
+	}
+	moved = true;
+	x += step;
+	if(moveX() != 0 || (stickX == 0 && stickY == 0)) {
+		dir = step > 0 ? right_dir : left_dir;
+	}
+	return true;
+}
+
+private boolean walkY(double step) {
+	if(step == 0 || !World.isfree(this.getX(), (int)(y + step))) {
+		return false;
+	}
+	moved = true;
+	y += step;
+	return true;
+}
+
+private int findOpening(int nextX, int nextY, int alongX, int alongY) {
+	for(int i = 1; i <= CORNER_REACH; i++) {
+		if(World.isfree(nextX + alongX * i, nextY + alongY * i)) {
+			return 1;
+		}
+		if(World.isfree(nextX - alongX * i, nextY - alongY * i)) {
+			return -1;
+		}
+	}
+	return 0;
+}
+
+public double shotX() {
+	return startsInWall() ? this.getX() + width / 2.0 : this.getX() + muzzleX() + shotHalf();
+}
+
+public double shotY() {
+	return startsInWall() ? this.getY() + height / 2.0 : this.getY() + 10 + shotHalf();
+}
+
+private int muzzleX() {
+	return dir == right_dir ? 16 : -6;
+}
+
+private double shotHalf() {
+	Gun gun = inventory.getEquipped();
+	return gun == null ? 0 : gun.shotSize / 2.0;
+}
+
+private boolean startsInWall() {
+	Gun gun = inventory.getEquipped();
+	return gun != null && World.hitsWall(this.getX() + muzzleX(), this.getY() + 10, gun.shotSize, gun.shotSize);
 }
 
 private void fire(int px, int py, boolean atMouse) {
