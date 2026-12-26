@@ -1,16 +1,20 @@
 package com.jiukon.main;
 
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Arrays;
 
+import com.jiukon.entity.Entity;
+import com.jiukon.entity.Gun;
 import com.jiukon.entity.Inventory;
 import com.jiukon.graficos.PixelFont;
 import com.jiukon.graficos.UI;
@@ -20,163 +24,331 @@ import com.jiukon.world.World;
 
 public class Menu {
 	
-	public String[] Options = {"Novo jogo","Carregar","Controles","Sair"};
+	private static final String NEW_GAME = "New Game";
+	private static final String CONTINUE = "Continue";
+	private static final String SAVE_GAME = "Save Game";
+	private static final String LOAD_GAME = "Load Game";
+	private static final String CONTROLS = "Controls";
+	private static final String TRY_AGAIN = "Try Again";
+	private static final String MAIN_MENU = "Main Menu";
+	private static final String EXIT = "Exit";
+	private static final String BACK = "Back";
+	
+	private enum Screen {
+		MAIN(340, NEW_GAME, LOAD_GAME, CONTROLS, EXIT),
+		PAUSE(290, CONTINUE, SAVE_GAME, LOAD_GAME, CONTROLS, MAIN_MENU),
+		GAME_OVER(440, TRY_AGAIN, MAIN_MENU),
+		CONTROLS_LIST(560, BACK);
+		
+		final int firstLine;
+		final String[] options;
+		
+		Screen(int firstLine, String... options) {
+			this.firstLine = firstLine;
+			this.options = options;
+		}
+	}
+	
+	public static final Color TEXT = new Color(225, 191, 255);
+	public static final Color KEY = new Color(184, 110, 245);
+	
+	private static final Color BACKGROUND = new Color(20, 10, 39);
+	private static final Color BACKGROUND_OVER_GAME = new Color(20, 10, 39, 225);
+	private static final Color OPTION = new Color(142, 58, 210);
+	private static final Color OPTION_LOCKED = new Color(66, 34, 98);
+	private static final Color[] TITLE = {new Color(158, 66, 226), new Color(128, 40, 194), new Color(98, 22, 158)};
+	
+	private static final int CENTER = Game.Width * Game.Scale / 2;
+	private static final int SCREEN_HEIGHT = Game.Height * Game.Scale;
+	private static final int SPRITE_SIZE = 16 * Game.Scale;
+	private static final int COLUMN_GAP = 40;
+	private static final int OPTION_STEP = 50;
+	private static final int OPTION_REACH = 200;
+	private static final int NOTICE_LINE = 560;
+	private static final int NOTICE_TICKS = 120;
+	private static final int CLICK_DELAY = 45;
+	private static final int SWAY_TICKS = 30;
 	
 	public int currentOption = 0;
-	public int maxOption = Options.length - 1;
-	public boolean up,down, enter;
+	public boolean up,down, enter, back;
 	public static boolean pause = false;
 	
 	public static boolean saveExists = false;
-	public static boolean saveGame = false;
 	public static boolean showControls = false;
+	public static boolean newRecord = false;
+	
+	private Screen openScreen = Screen.MAIN;
+	private int openTicks = 0;
+	private String notice = "";
+	private int noticeTicks = 0;
+	private Point pointer;
+	private boolean clicked = false;
 	
 	private static final String SAVE_FILE = "save.txt";
 	private static final String RECORD_FILE = "record.txt";
-	private static final String[][] CONTROLS = {
+	private static final String[][] CONTROL_KEYS = {
 		{"WASD / Arrows","Move"},
 		{"Mouse click or hold","Aim and shoot"},
 		{"X / F","Shoot forward"},
 		{"R","Reload"},
 		{"Q / E / Wheel / 1 to 7","Switch weapon"},
-		{"P","Pause"},
+		{"P / Esc","Pause"},
 		{"0","Save game"}
 	};
 	
- public void tick() {
+ private static Screen currentScreen() {
 	 if(showControls) {
+		 return Screen.CONTROLS_LIST;
+	 }
+	 if(Game.gameStatus == "Game Over") {
+		 return Screen.GAME_OVER;
+	 }
+	 return pause ? Screen.PAUSE : Screen.MAIN;
+ }
+ 
+ public void point(Point gamePoint, boolean click) {
+	 pointer = gamePoint;
+	 clicked = clicked || click;
+ }
+ 
+ public void tick() {
+	 saveExists = new File(SAVE_FILE).exists();
+	 
+	 Screen screen = currentScreen();
+	 if(screen != openScreen) {
+		 open(screen);
+	 }
+	 openTicks++;
+	 if(noticeTicks > 0) {
+		 noticeTicks--;
+	 }
+	 
+	 if(up) {
 		 up = false;
+		 move(screen, -1);
+	 }else if(down) {
 		 down = false;
-		 if(enter) {
-			 enter = false;
-			 showControls = false;
-		 }
+		 move(screen, 1);
+	 }
+	 
+	 usePointer(screen);
+	 
+	 if(back) {
+		 back = false;
+		 enter = false;
+		 goBack(screen);
+	 }else if(enter) {
+		 enter = false;
+		 choose(screen.options[currentOption]);
+	 }
+ }
+ 
+ private void open(Screen screen) {
+	 currentOption = 0;
+	 if(openScreen == Screen.CONTROLS_LIST) {
+		 currentOption = Math.max(0, Arrays.asList(screen.options).indexOf(CONTROLS));
+	 }
+	 openScreen = screen;
+	 openTicks = 0;
+	 noticeTicks = 0;
+	 pointer = null;
+	 clicked = false;
+	 up = false;
+	 down = false;
+	 enter = false;
+	 back = false;
+ }
+ 
+ private void move(Screen screen, int step) {
+	 do {
+		 currentOption = Math.floorMod(currentOption + step, screen.options.length);
+	 } while(!isAvailable(screen.options[currentOption]));
+ }
+ 
+ private static boolean isAvailable(String option) {
+	 return option != LOAD_GAME || saveExists;
+ }
+ 
+ private void usePointer(Screen screen) {
+	 Point target = pointer;
+	 boolean click = clicked;
+	 pointer = null;
+	 clicked = false;
+	 if(target == null || Math.abs(target.x * Game.Scale - CENTER) > OPTION_REACH) {
 		 return;
 	 }
-	 
-	 File file = new File(SAVE_FILE);
-	 if(file.exists()) {
-		 saveExists = true;
-	 }else {
-		 saveExists = false;
+	 int top = screen.firstLine - 36;
+	 int option = Math.floorDiv(target.y * Game.Scale - top, OPTION_STEP);
+	 if(option < 0 || option >= screen.options.length || !isAvailable(screen.options[option])) {
+		 return;
 	 }
-	 
-	  if(up) {
-		  up = false;
-		  currentOption --;
-		  if(currentOption < 0) {
-			  currentOption = maxOption;
-		  }
-	  } else if(down) {
-		  down = false;
-		  currentOption ++;
-		  if(currentOption > maxOption) {
-			  currentOption = 0;
-		  }
-	  }
-	  
-	  if(enter) {
-		  
-		  enter = false;
-		  if(Options[currentOption] == "Novo jogo" || Options[currentOption] == "Continuar" ) {
-			  Sound.BackMusic.loop();
-			  if(pause == false) {
-				  UI.Points = 0;
-				  UI.lapStart = 0;
-				  Game.CUR_LEVEL = 1;
-				  World.restartLevel("Map1.png");
-			  }
-			  Game.gameStatus = "Run";
-			  pause = false;
-			  
-	}else if(Options[currentOption] == "Carregar"){
-		  if(file.exists()) {
-			  String saver = loadGame(10);
-			  if(applySave(saver)) {
-				  Sound.BackMusic.loop();
-			  }
-		  }
-		  
-	}else if(Options[currentOption] == "Controles") {
-		  showControls = true;
-	}else if(Options[currentOption] == "Sair") {
-			   updateRecord();
-			   System.exit(1);
-		  }
-	  }
+	 currentOption = option;
+	 if(click && (screen != Screen.GAME_OVER || openTicks > CLICK_DELAY)) {
+		 enter = true;
+	 }
+ }
+ 
+ private void goBack(Screen screen) {
+	 if(screen == Screen.CONTROLS_LIST) {
+		 choose(BACK);
+	 }else if(screen == Screen.PAUSE) {
+		 choose(CONTINUE);
+	 }else if(screen == Screen.GAME_OVER) {
+		 choose(MAIN_MENU);
+	 }
+ }
+ 
+ private void choose(String option) {
+	 switch(option) {
+	 case NEW_GAME:
+	 case TRY_AGAIN:
+		 Sound.BackMusic.loop();
+		 Game.startNewGame();
+		 break;
+	 case CONTINUE:
+		 Sound.BackMusic.loop();
+		 pause = false;
+		 Game.gameStatus = "Run";
+		 break;
+	 case SAVE_GAME:
+		 showNotice(Game.saveProgress());
+		 break;
+	 case LOAD_GAME:
+		 if(applySave(loadGame(10))) {
+			 Sound.BackMusic.loop();
+		 }else {
+			 showNotice("Could not load the game");
+		 }
+		 break;
+	 case CONTROLS:
+		 showControls = true;
+		 break;
+	 case BACK:
+		 showControls = false;
+		 break;
+	 case MAIN_MENU:
+		 updateRecord();
+		 pause = false;
+		 Game.gameStatus = "Menu";
+		 break;
+	 case EXIT:
+		 updateRecord();
+		 System.exit(0);
+		 break;
+	 }
+ }
+ 
+ private void showNotice(String text) {
+	 notice = text;
+	 noticeTicks = NOTICE_TICKS;
  }
  
  public void render(Graphics g) {
-	 Graphics2D g2 =  (Graphics2D) g;
-	 if(pause == false) {
-	 g.setColor(new Color(20, 10, 39));
-	 }else {
-		 g2.setColor(new Color(20, 10, 39,230));
+	 Screen screen = currentScreen();
+	 boolean overGame = pause || Game.gameStatus == "Game Over";
+	 g.setColor(overGame ? BACKGROUND_OVER_GAME : BACKGROUND);
+	 g.fillRect(0, 0, Game.Width * Game.Scale, SCREEN_HEIGHT);
+	 
+	 String footer = "";
+	 switch(screen) {
+	 case MAIN:
+		 drawTrio(g, 104, Game.spritesheet.getSprite(0, 16, 16, 16));
+		 drawTitle(g, "Monster Shooter", 256, 76f);
+		 footer = UI.maxPoints > 0 ? "Record: " + UI.maxPoints : "";
+		 break;
+	 case PAUSE:
+		 drawTitle(g, "Paused", 150, 76f);
+		 drawLine(g, "Level " + Game.CUR_LEVEL + " - Score " + UI.Points, 212, KEY);
+		 break;
+	 case GAME_OVER:
+		 drawTrio(g, 104, Entity.ENEMY1_EN);
+		 drawTitle(g, "Game Over", 256, 76f);
+		 drawLine(g, "Score: " + UI.Points, 316, TEXT);
+		 drawLine(g, newRecord ? "New record!" : "Record: " + UI.maxPoints, 356, KEY);
+		 break;
+	 case CONTROLS_LIST:
+		 drawTitle(g, "Controls", 140, 60f);
+		 g.setFont(Game.OldBrothers.deriveFont(34f));
+		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, 208, 46);
+		 break;
 	 }
-     g.fillRect(0, 0, Game.Width *Game.Scale, Game.Height*Game.Scale);
-     
-     if(showControls) {
-    	 renderControls(g);
-    	 return;
-     }
-     
- 	g.setFont(Game.MeltedMonster);
-	g.setColor(new Color(85, 15, 140));
-	g.drawString("Monster Shooter" , (Game.Width *Game.Scale - 470) / 2, (Game.Height*Game.Scale - 150) / 2);
-	
-	g.setFont(Game.OldBrothers);
-	g.setColor(new Color(118, 35, 184));
-	if(pause == false) {
-	g.drawString("New Game" , (Game.Width *Game.Scale - 155) / 2, (Game.Height*Game.Scale - 30) / 2);
-	}else {
-	g.drawString("Continue" , (Game.Width *Game.Scale - 135) / 2, (Game.Height*Game.Scale - 30) / 2);
-	}
-	g.setColor(saveExists ? new Color(118, 35, 184) : new Color(62, 30, 92));
-	g.drawString("Load Game" , (Game.Width *Game.Scale - 160) / 2, (Game.Height*Game.Scale + 50) / 2);
-	g.setColor(new Color(118, 35, 184));
-	g.drawString("Controls" , (Game.Width *Game.Scale - g.getFontMetrics().stringWidth("Controls")) / 2, (Game.Height*Game.Scale + 130) / 2);
-	g.drawString("Exit" , (Game.Width *Game.Scale - 60) / 2, (Game.Height*Game.Scale + 210) / 2);
-	
-	if(UI.maxPoints > 0) {
-		g.setFont(Game.OldBrothers.deriveFont(28f));
-		drawCentered(g, "Record: " + UI.maxPoints, 530);
-		g.setFont(Game.OldBrothers);
-	}
-	
-	
-	if(Options[currentOption] == "Novo jogo") {
-		g2.setColor(new Color(118, 35, 184,200));
-		g.drawString(">" , (Game.Width *Game.Scale - 210) / 2, (Game.Height*Game.Scale - 30) / 2);
-	}else if(Options[currentOption] == "Carregar") {
-		g2.setColor(new Color(118, 35, 184,200));
-		g.drawString(">" , (Game.Width *Game.Scale - 225) / 2, (Game.Height*Game.Scale + 50) / 2);
-	}else if(Options[currentOption] == "Controles") {
-		g2.setColor(new Color(118, 35, 184,200));
-		g.drawString(">" , (Game.Width *Game.Scale - 170) / 2, (Game.Height*Game.Scale + 130) / 2);
-	}else if(Options[currentOption] == "Sair") {
-		g2.setColor(new Color(118, 35, 184,200));
-		g.drawString(">" , (Game.Width *Game.Scale - 115) / 2, (Game.Height*Game.Scale + 210) / 2);
-	}
+	 
+	 drawOptions(g, screen);
+	 if(noticeTicks > 0) {
+		 drawLine(g, notice, NOTICE_LINE, TEXT);
+	 }else {
+		 drawLine(g, footer, NOTICE_LINE, KEY);
+	 }
  }
  
- private void renderControls(Graphics g) {
-	 Font text = Game.OldBrothers.deriveFont(34f);
-	 g.setFont(Game.MeltedMonster);
-	 g.setColor(new Color(85, 15, 140));
-	 drawCentered(g, "Controls", 150);
-	 
-	 g.setFont(text);
-	 for(int i = 0; i < CONTROLS.length; i++) {
-		 int y = 225 + i * 44;
-		 g.setColor(new Color(170, 90, 235));
-		 drawText(g, CONTROLS[i][0], 480 - 30 - textWidth(g, CONTROLS[i][0]), y);
-		 g.setColor(new Color(225, 191, 255));
-		 g.drawString(CONTROLS[i][1], 480 + 30, y);
+ private void drawOptions(Graphics g, Screen screen) {
+	 int selection = screen == openScreen ? currentOption : 0;
+	 g.setFont(Game.OldBrothers);
+	 for(int i = 0; i < screen.options.length; i++) {
+		 String option = screen.options[i];
+		 int y = screen.firstLine + i * OPTION_STEP;
+		 boolean selected = i == selection;
+		 g.setColor(selected ? TEXT : isAvailable(option) ? OPTION : OPTION_LOCKED);
+		 drawCentered(g, option, y);
+		 if(selected) {
+			 int reach = textWidth(g, option) / 2 + 16;
+			 drawSprite(g, Gun.PURPLE.rightDamage, CENTER - reach - SPRITE_SIZE, y - 42);
+			 drawSprite(g, Gun.PURPLE.leftDamage, CENTER + reach, y - 42);
+		 }
 	 }
-	 
-	 g.setFont(Game.OldBrothers.deriveFont(28f));
-	 g.setColor(new Color(118, 35, 184));
-	 drawCentered(g, "Press ENTER to go back", 540);
+ }
+ 
+ private void drawTrio(Graphics g, int y, BufferedImage middle) {
+	 int sway = openTicks / SWAY_TICKS % 2 * Game.Scale;
+	 drawSprite(g, Entity.ENEMY1_EN, CENTER - SPRITE_SIZE * 2, y + sway);
+	 drawSprite(g, middle, CENTER - SPRITE_SIZE / 2, y + Game.Scale - sway);
+	 drawSprite(g, Entity.ENEMY1_EN, CENTER + SPRITE_SIZE, y + sway);
+ }
+ 
+ private static void drawSprite(Graphics g, BufferedImage sprite, int x, int y) {
+	 g.drawImage(sprite, x, y, SPRITE_SIZE, SPRITE_SIZE, null);
+ }
+ 
+ private static void drawTitle(Graphics g, String text, int y, float size) {
+	 g.setFont(Game.MeltedMonster.deriveFont(size));
+	 int top = y - (int) (size * 0.7f);
+	 int band = (int) (size * 0.3f);
+	 for(int i = 0; i < TITLE.length; i++) {
+		 int from = i == 0 ? 0 : top + band * i;
+		 int to = i == TITLE.length - 1 ? SCREEN_HEIGHT : top + band * (i + 1);
+		 Graphics tone = g.create(0, from, Game.Width * Game.Scale, to - from);
+		 tone.setColor(TITLE[i]);
+		 drawCentered(tone, text, y - from);
+		 tone.dispose();
+	 }
+ }
+ 
+ private static void drawLine(Graphics g, String text, int y, Color color) {
+	 g.setFont(Game.OldBrothers.deriveFont(34f));
+	 g.setColor(color);
+	 drawCentered(g, text, y);
+ }
+ 
+ public static int columnsWidth(Graphics g, String[][] rows) {
+	 return columnWidth(g, rows, 0) + COLUMN_GAP + columnWidth(g, rows, 1);
+ }
+ 
+ private static int columnWidth(Graphics g, String[][] rows, int column) {
+	 int width = 0;
+	 for(String[] row : rows) {
+		 width = Math.max(width, textWidth(g, row[column]));
+	 }
+	 return width;
+ }
+ 
+ public static void drawColumns(Graphics g, String[][] rows, int x, int y, int step) {
+	 int middle = x + columnWidth(g, rows, 0);
+	 for(int i = 0; i < rows.length; i++) {
+		 g.setColor(KEY);
+		 drawText(g, rows[i][0], middle - textWidth(g, rows[i][0]), y + i * step);
+		 g.setColor(TEXT);
+		 drawText(g, rows[i][1], middle + COLUMN_GAP, y + i * step);
+	 }
  }
  
  public static void drawCentered(Graphics g, String text, int y) {
@@ -214,6 +386,7 @@ public class Menu {
  public static void updateRecord() {
 	 if(UI.Points > UI.maxPoints) {
 		 UI.maxPoints = UI.Points;
+		 newRecord = true;
 		 writeFile(RECORD_FILE, new String[] {"Score"}, new int[] {UI.maxPoints}, 10);
 	 }
  }
@@ -312,6 +485,7 @@ public class Menu {
 		 return false;
 	 }
 	 
+	 newRecord = false;
 	 UI.maxPoints = Math.max(UI.maxPoints, maxPoints);
 	 UI.Points = points;
 	 UI.lapStart = lapStart;

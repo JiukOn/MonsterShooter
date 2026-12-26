@@ -53,13 +53,22 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     private boolean isRunning = true;
     public static String gameStatus = "Menu";
     public boolean saveGame = false;
-    public boolean restartGame = false;
-    public boolean gameoverMessage = false;
-    public int gameoverFrames = 0;
     
     private static final int MESSAGE_TICKS = 120;
     private static final int MAX_PENDING_TICKS = 5;
     private static final int IDLE_RENDER_TICKS = 3;
+    private static final Color BAND = new Color(44, 0, 54, 235);
+    private static final Color BAND_BORDER = new Color(28, 8, 38);
+    private static final int SCREEN_WIDTH = Width * Scale;
+    private static final int MESSAGE_LINE = 490;
+    private static final int HINT_LINE = 62;
+    private static final int HINT_STEP = 34;
+    private static final String[][] HINT = {
+    	{"WASD / Arrows","Move and grab a weapon"},
+    	{"Hold click","Shoot"},
+    	{"R","Reload"},
+    	{"Q / E","Switch weapon"}
+    };
     private static String message = "";
     private static int messageTicks = 0;
     private int idleTicks = 0;
@@ -192,18 +201,11 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			
 			if(this.saveGame) {
 				this.saveGame = false;
-				String[] opt1 = {"Map","Score","Points","Life","Ammo","Weapons","Slot","Lap"};
-				Gun levelGun = levelInventory.getEquipped();
-				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
-						levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart};
-				boolean saved = Menu.saveGame(opt1,opt2,10);
-				showMessage(saved ? "Game saved - Level " + CUR_LEVEL : "Could not save the game");
-				
+				showMessage(saveProgress());
 			}
 			if(messageTicks > 0) {
 				messageTicks--;
 			}
-			restartGame = false;
 	 for(int i = 0; i < entities.size(); i++) {
 		 Entity e = entities.get(i);
 		 e.tick();
@@ -231,29 +233,27 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 String newWorld = "Map" + CUR_LEVEL + ".png";
 		 World.nextLevel(newWorld);
 	      }
-		}else if(gameStatus == "Game Over") {
-			UI.Points = 0;
-			UI.lapStart = 0;
-			gameoverFrames++;
-			if(gameoverFrames == 25) {
-				gameoverFrames = 0;
-				if(gameoverMessage) {
-					gameoverMessage = false;
-				}else {
-					gameoverMessage = true;
-				}
-			}
-		 }else if(gameStatus == "Menu") {
-			 menu.tick();
-		 }
-		
-		if(restartGame) {
-			gameStatus = "Run";
-			 CUR_LEVEL = 1;
-			 restartGame = false;
-			String newWorld = "Map" + CUR_LEVEL + ".png";
-			 World.restartLevel(newWorld);
+		}else {
+			menu.tick();
 		}
+	}
+	
+	public static void startNewGame() {
+		UI.Points = 0;
+		UI.lapStart = 0;
+		CUR_LEVEL = 1;
+		Menu.pause = false;
+		Menu.newRecord = false;
+		World.restartLevel("Map1.png");
+		gameStatus = "Run";
+	}
+	
+	public static String saveProgress() {
+		String[] names = {"Map","Score","Points","Life","Ammo","Weapons","Slot","Lap"};
+		Gun levelGun = levelInventory.getEquipped();
+		int[] values = {CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
+				levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart};
+		return Menu.saveGame(names,values,10) ? "Game saved - Level " + CUR_LEVEL : "Could not save the game";
 	}
 	
 	public void render() {
@@ -280,24 +280,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		g = screen.getGraphics();
 		g.drawImage(image,0,0,Width*Scale,Height*Scale,null);
 		
-		if(gameStatus == "Game Over") {
-			Graphics2D g2 =  (Graphics2D) g;
-			g2.setColor(new Color(0,0,0,150));
-			g2.fillRect(0, 0, Width *Scale, Height*Scale);
-			g.setFont(new Font("arial", Font.BOLD,50));
-			g.setColor(new Color(241, 224, 255,230));
-			g.drawString("Game Over",(Width *Scale - 240) / 2, (Height*Scale - 30) / 2);
-			g.setFont(new Font("arial", Font.BOLD,20));
-			g.setColor(new Color(225, 191, 255,230));
-			String record = "Record: " + UI.maxPoints;
-			g.drawString(record,(Width *Scale - g.getFontMetrics().stringWidth(record)) / 2, (Height*Scale + 100) / 2);
-			 if(gameoverMessage) {
-			g.drawString("Press SPACE to restart",(Width *Scale - 230) / 2, (Height*Scale + 30) / 2);
-			 }
-		}else if(gameStatus == "Menu") {
-			menu.render(g);
-		}else {
+		if(gameStatus == "Run") {
 			renderMessages(g);
+		}else {
+			menu.render(g);
 		}
 		
 		Graphics2D window = (Graphics2D) bs.getDrawGraphics();
@@ -313,27 +299,34 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	}
 	
 	private void renderMessages(Graphics g) {
-		g.setFont(OldBrothers.deriveFont(30f));
 		if(messageTicks > 0) {
-			renderBand(g, 125, message);
+			g.setFont(OldBrothers.deriveFont(34f));
+			int width = Menu.textWidth(g, message);
+			renderBand(g, (SCREEN_WIDTH - width) / 2, MESSAGE_LINE, width, 0);
+			g.setColor(Menu.TEXT);
+			Menu.drawCentered(g, message, MESSAGE_LINE);
 		}
 		if(CUR_LEVEL == 1 && player.inventory.getEquipped() == null) {
-			renderBand(g, 35, "WASD / Arrows to move", "Grab a weapon, hold click to shoot", "R to reload", "Q / E to switch weapons");
+			g.setFont(OldBrothers.deriveFont(30f));
+			int width = Menu.columnsWidth(g, HINT);
+			int x = SCREEN_WIDTH - 60 - width;
+			renderBand(g, x, HINT_LINE, width, (HINT.length - 1) * HINT_STEP);
+			Menu.drawColumns(g, HINT, x, HINT_LINE, HINT_STEP);
 		}
 	}
 	
-	private void renderBand(Graphics g, int y, String... lines) {
-		int width = 0;
-		for(String line : lines) {
-			width = Math.max(width, Menu.textWidth(g, line));
-		}
-		int x = Width*Scale - 40 - width;
-		g.setColor(new Color(28, 8, 38, 215));
-		g.fillRect(x - 20, y, width + 40, lines.length * 36 + 16);
-		g.setColor(new Color(241, 224, 255));
-		for(int i = 0; i < lines.length; i++) {
-			Menu.drawText(g, lines[i], x + (width - Menu.textWidth(g, lines[i])) / 2, y + 34 + i * 36);
-		}
+	private void renderBand(Graphics g, int x, int firstLine, int width, int linesHeight) {
+		int left = x / Scale * Scale - 20;
+		int top = firstLine / Scale * Scale - 36;
+		int bandWidth = (width / Scale + 1) * Scale + 40;
+		int bandHeight = linesHeight / Scale * Scale + 52;
+		g.setColor(BAND_BORDER);
+		g.fillRect(left, top, bandWidth, Scale);
+		g.fillRect(left, top + bandHeight - Scale, bandWidth, Scale);
+		g.fillRect(left, top + Scale, Scale, bandHeight - Scale * 2);
+		g.fillRect(left + bandWidth - Scale, top + Scale, Scale, bandHeight - Scale * 2);
+		g.setColor(BAND);
+		g.fillRect(left + Scale, top + Scale, bandWidth - Scale * 2, bandHeight - Scale * 2);
 	}
 	
 	public void run() {
@@ -390,14 +383,14 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		if(e.getKeyCode() == KeyEvent.VK_UP || e.getKeyCode() == KeyEvent.VK_W) {
 			player.up = true;
 			
-			if(gameStatus == "Menu") {
+			if(gameStatus != "Run") {
 				menu.up = true;
 			}
 			
 		}else if(e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_S) {
 			player.down = true;
 			
-			if(gameStatus == "Menu") {
+			if(gameStatus != "Run") {
 				menu.down = true;
 			}
 		  }
@@ -407,20 +400,17 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			player.shootHeld = true;
 			}
 		}
-		if(e.getKeyCode() == KeyEvent.VK_SPACE) {
-			if(gameStatus == "Game Over") {
-				restartGame = true;
-			}
-		}
-		if(e.getKeyCode() == KeyEvent.VK_ENTER) {
-			if(gameStatus == "Menu") {
+		if(e.getKeyCode() == KeyEvent.VK_ENTER || e.getKeyCode() == KeyEvent.VK_SPACE) {
+			if(gameStatus != "Run") {
 				menu.enter = true;
 			}
 		}
-		if(e.getKeyCode() == KeyEvent.VK_P) {
-			if(gameStatus == "Run" || gameStatus == "Game Over") {
-				Menu.pause = gameStatus == "Run";
+		if(e.getKeyCode() == KeyEvent.VK_P || e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+			if(gameStatus == "Run") {
+				Menu.pause = true;
 				gameStatus = "Menu";
+			}else {
+				menu.back = true;
 			}
 		}
 		if(e.getKeyCode() == KeyEvent.VK_0) {
@@ -482,6 +472,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	aim(e);
 	player.MouseShoot = true;
 	player.mouseHeld = true;
+	}else {
+		menu.point(crt.toGame(e.getX(), e.getY()), true);
 	}
 	
 	
@@ -504,7 +496,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	}
 
 	public void mouseMoved(MouseEvent e) {
-		
+		if(gameStatus != "Run") {
+			menu.point(crt.toGame(e.getX(), e.getY()), false);
+		}
 	}
 
 	public void mouseReleased(MouseEvent e) {
