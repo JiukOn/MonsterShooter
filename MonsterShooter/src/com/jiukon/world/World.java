@@ -125,7 +125,12 @@ public class World {
 						
 					}else if(Gun.fromColor(pixelV) != null) {
 						//weapon
-						Game.entities.add(new Weapon(xx*16,yy*16,Gun.fromColor(pixelV)));
+						Gun gun = Gun.fromColor(pixelV);
+						if(Game.player.inventory.isMaxed(gun)) {
+							Game.entities.add(new Bullet(xx*16,yy*16,16,16,theme.bullet));
+						}else {
+							Game.entities.add(new Weapon(xx*16,yy*16,gun));
+						}
 						
 					}
 				}

@@ -309,15 +309,11 @@ private void checkWeaponC() {
 		if(atual instanceof Weapon && Entity.isColliding(this, atual)) {
 			Gun gun = ((Weapon) atual).gun;
 			boolean isNew = inventory.getLevel(gun) == 0;
-			boolean collected = inventory.collect(gun);
-			if(collected) {
-				Game.showMessage(isNew ? gun.trait + "!" : "Weapon level " + inventory.getLevel(gun) + "!");
-				Sound.play(isNew ? Sfx.NEW_WEAPON : Sfx.WEAPON_LEVEL);
-			}
-			if(collected || addAmmo()) {
-				Game.entities.remove(atual);
-				return;
-			}
+			inventory.collect(gun);
+			Game.showMessage(isNew ? gun.trait + "!" : "Weapon level " + inventory.getLevel(gun) + "!");
+			Sound.play(isNew ? Sfx.NEW_WEAPON : Sfx.WEAPON_LEVEL);
+			Game.entities.remove(atual);
+			return;
 		}
 	}
 }

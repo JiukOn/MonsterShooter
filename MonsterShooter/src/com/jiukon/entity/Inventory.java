@@ -13,9 +13,13 @@ public class Inventory {
 		return equipped;
 	}
 
-	public boolean collect(Gun gun) {
-		if(getLevel(gun) == Gun.MAX_LEVEL) {
-			return false;
+	public boolean isMaxed(Gun gun) {
+		return getLevel(gun) == Gun.MAX_LEVEL;
+	}
+
+	public void collect(Gun gun) {
+		if(isMaxed(gun)) {
+			return;
 		}
 		if(getLevel(gun) == 0) {
 			levels[gun.ordinal()] = gun.firstLevel;
@@ -23,7 +27,6 @@ public class Inventory {
 		}else {
 			levels[gun.ordinal()]++;
 		}
-		return true;
 	}
 
 	public void equip(int slot) {
