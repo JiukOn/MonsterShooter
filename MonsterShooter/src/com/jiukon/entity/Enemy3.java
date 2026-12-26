@@ -21,9 +21,11 @@ public class Enemy3 extends Ghost {
 	private int pathTicks = 0;
 	private boolean direct = true;
 	private int goalX, goalY;
+	private final int fullLife;
 
 	public Enemy3(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, MAX_LIFE, 14, 5, 0, 240, 0, 288, 0, 336);
+		this.fullLife = life;
 		maskx = 4;
 		masky = 8;
 		maskw = 40;
@@ -38,7 +40,7 @@ public class Enemy3 extends Ghost {
 
 	@Override
 	protected void act() {
-		double speed = life <= MAX_LIFE / 2 ? FURY_SPEED : SPEED;
+		double speed = life <= fullLife / 2 ? FURY_SPEED : SPEED;
 		if(pathTicks == 0) {
 			pathTicks = PATH_TICKS;
 			direct = hasStraightPath();

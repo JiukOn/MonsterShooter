@@ -70,7 +70,7 @@ public class UI {
 		g.fillRect(x + 1, y + 1, 70, 8);
 		g.setColor(LIFE);
 		g.fillRect(x + 1, y + 1, (int) ((Game.player.life / Game.player.maxlife) * 70), 8);
-		PixelFont.draw(g, (int) Math.max(0, Game.player.life) + "/" + (int) Game.player.maxlife, x + 3, y + 2, Color.white);
+		PixelFont.draw(g, (int) Math.ceil(Math.max(0, Game.player.life)) + "/" + (int) Game.player.maxlife, x + 3, y + 2, Color.white);
 	}
 
 	private void renderScore(Graphics g, int x, int y) {
