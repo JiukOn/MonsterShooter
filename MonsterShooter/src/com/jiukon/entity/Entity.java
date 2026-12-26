@@ -16,48 +16,6 @@ public class Entity {
 	public static BufferedImage LIFE5_EN = Game.spritesheet.getSprite(32, 608, 16, 16);
 	public static BufferedImage LIFE6_EN = Game.spritesheet.getSprite(0, 624, 16, 16);
 	
-	public static BufferedImage WEAPON1_EN = Game.spritesheet.getSprite(0, 32, 16, 16);
-	public static BufferedImage RIGHT_GUN1 = Game.spritesheet.getSprite(0,80,16,16);
-	public static BufferedImage LEFT_GUN1 = Game.spritesheet.getSprite(16,80,16,16);
-	public static BufferedImage RIGHT_GUN1Damage = Game.spritesheet.getSprite(32,80,16,16);
-	public static BufferedImage LEFT_GUN1Damage = Game.spritesheet.getSprite(48,80,16,16);
-	
-	public static BufferedImage WEAPON2_EN = Game.spritesheet.getSprite(32, 96, 16, 16);
-	public static BufferedImage RIGHT_GUN2 = Game.spritesheet.getSprite(0,96,16,16);
-	public static BufferedImage LEFT_GUN2 = Game.spritesheet.getSprite(16,96,16,16);
-	public static BufferedImage RIGHT_GUN2Damage = Game.spritesheet.getSprite(48,96,16,16);
-	public static BufferedImage LEFT_GUN2Damage = Game.spritesheet.getSprite(0,112,16,16);
-	
-	public static BufferedImage WEAPON3_EN = Game.spritesheet.getSprite(16, 128, 16, 16);
-	public static BufferedImage RIGHT_GUN3 = Game.spritesheet.getSprite(32,128,16,16);
-	public static BufferedImage LEFT_GUN3 = Game.spritesheet.getSprite(48,128,16,16);
-	public static BufferedImage RIGHT_GUN3Damage = Game.spritesheet.getSprite(0,144,16,16);
-	public static BufferedImage LEFT_GUN3Damage = Game.spritesheet.getSprite(16,144,16,16);
-	
-	public static BufferedImage WEAPON4_EN = Game.spritesheet.getSprite(32, 176, 16, 16);
-	public static BufferedImage RIGHT_GUN4 = Game.spritesheet.getSprite(48,176,16,16);
-	public static BufferedImage LEFT_GUN4 = Game.spritesheet.getSprite(0,192,16,16);
-	public static BufferedImage RIGHT_GUN4Damage = Game.spritesheet.getSprite(16,192,16,16);
-	public static BufferedImage LEFT_GUN4Damage = Game.spritesheet.getSprite(32,192,16,16);
-	
-	public static BufferedImage WEAPON5_EN = Game.spritesheet.getSprite(48, 400, 16, 16);
-	public static BufferedImage RIGHT_GUN5 = Game.spritesheet.getSprite(0,416,16,16);
-	public static BufferedImage LEFT_GUN5 = Game.spritesheet.getSprite(16,416,16,16);
-	public static BufferedImage RIGHT_GUN5Damage = Game.spritesheet.getSprite(32,416,16,16);
-	public static BufferedImage LEFT_GUN5Damage = Game.spritesheet.getSprite(48,416,16,16);
-	
-	public static BufferedImage WEAPON6_EN = Game.spritesheet.getSprite(48,464,16,16);
-	public static BufferedImage RIGHT_GUN6 = Game.spritesheet.getSprite(0,480,16,16);
-	public static BufferedImage LEFT_GUN6 = Game.spritesheet.getSprite(16,480,16,16);
-	public static BufferedImage RIGHT_GUN6Damage = Game.spritesheet.getSprite(32,480,16,16);
-	public static BufferedImage LEFT_GUN6Damage = Game.spritesheet.getSprite(48,480,16,16);
-	
-	public static BufferedImage WEAPON7_EN = Game.spritesheet.getSprite(48, 544,16,16);
-	public static BufferedImage RIGHT_GUN7 = Game.spritesheet.getSprite(0, 560,16,16);
-	public static BufferedImage LEFT_GUN7 = Game.spritesheet.getSprite(16, 560,16,16);
-	public static BufferedImage RIGHT_GUN7Damage = Game.spritesheet.getSprite(32, 560,16,16);
-	public static BufferedImage LEFT_GUN7Damage = Game.spritesheet.getSprite(48, 560,16,16);
-	
 	public static BufferedImage BULLET_EN = Game.spritesheet.getSprite(16, 32, 16, 16);
 	public static BufferedImage BULLET2_EN = Game.spritesheet.getSprite(16, 592, 16, 16);
 	public static BufferedImage BULLET3_EN = Game.spritesheet.getSprite(48, 592, 16, 16);

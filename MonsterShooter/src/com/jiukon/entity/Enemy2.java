@@ -106,7 +106,7 @@ public class Enemy2 extends Entity {
 			if(e instanceof BShoot) {
 				if(Entity.isColliding(this , e)) {
 				isDamage = true;
-				Enemy2Life -= Player.Dano;
+				Enemy2Life -= ((BShoot) e).damage;
 	            Game.shoots.remove(i);
 				return;
 				}

@@ -13,6 +13,8 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -32,13 +34,15 @@ import com.jiukon.entity.Enemy5;
 import com.jiukon.entity.Enemy6;
 import com.jiukon.entity.Enemy7;
 import com.jiukon.entity.Entity;
+import com.jiukon.entity.Gun;
+import com.jiukon.entity.Inventory;
 import com.jiukon.entity.Player;
 import com.jiukon.graficos.CrtScreen;
 import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.world.World;
 
-public class Game extends Canvas implements Runnable, KeyListener, MouseListener {
+public class Game extends Canvas implements Runnable, KeyListener, MouseListener, MouseWheelListener {
     private static final long serialVersionUID = 1L;
     
 	public static JFrame frame;
@@ -55,8 +59,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     private static final int MESSAGE_TICKS = 120;
     private static final int MAX_PENDING_TICKS = 5;
     private static final int IDLE_RENDER_TICKS = 3;
-    private String message = "";
-    private int messageTicks = 0;
+    private static String message = "";
+    private static int messageTicks = 0;
     private int idleTicks = 0;
     
     public static int CUR_LEVEL = 1;
@@ -65,6 +69,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public static int levelPoints = 0;
     public static int levelLife = 100;
     public static int levelAmmo = 0;
+    public static Inventory levelInventory;
    
     private Thread thread;
     private BufferedImage image;
@@ -101,6 +106,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	rand = new Random();
     	addKeyListener(this);
     	addMouseListener(this);
+    	addMouseWheelListener(this);
     	setPreferredSize(new Dimension(Width*Scale,Height*Scale));
     	initFrame();
     	
@@ -184,11 +190,12 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			
 			if(this.saveGame) {
 				this.saveGame = false;
-				String[] opt1 = {"Map","Score","Points","Life","Ammo"};
-				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo};
+				String[] opt1 = {"Map","Score","Points","Life","Ammo","Weapons","Slot"};
+				Gun levelGun = levelInventory.getEquipped();
+				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
+						levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal()};
 				boolean saved = Menu.saveGame(opt1,opt2,10);
-				message = saved ? "Game saved - Level " + CUR_LEVEL : "Could not save the game";
-				messageTicks = MESSAGE_TICKS;
+				showMessage(saved ? "Game saved - Level " + CUR_LEVEL : "Could not save the game");
 				
 			}
 			if(messageTicks > 0) {
@@ -293,13 +300,18 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		bs.show();
 	}
 	
+	public static void showMessage(String text) {
+		message = text;
+		messageTicks = MESSAGE_TICKS;
+	}
+	
 	private void renderMessages(Graphics g) {
 		g.setFont(OldBrothers.deriveFont(30f));
 		if(messageTicks > 0) {
 			renderBand(g, 125, message);
 		}
-		if(CUR_LEVEL == 1 && player.getWeaponSprite() == null) {
-			renderBand(g, 35, "WASD / Arrows to move", "Grab a weapon, click to shoot");
+		if(CUR_LEVEL == 1 && player.inventory.getEquipped() == null) {
+			renderBand(g, 35, "WASD / Arrows to move", "Grab a weapon, click to shoot", "Q / E to switch weapons");
 		}
 	}
 	
@@ -408,6 +420,15 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		this.saveGame = true;
 			}
 		}
+		if(gameStatus == "Run") {
+			if(e.getKeyCode() == KeyEvent.VK_Q) {
+				player.inventory.cycle(-1);
+			}else if(e.getKeyCode() == KeyEvent.VK_E) {
+				player.inventory.cycle(1);
+			}else if(e.getKeyCode() >= KeyEvent.VK_1 && e.getKeyCode() <= KeyEvent.VK_7) {
+				player.inventory.equip(e.getKeyCode() - KeyEvent.VK_1);
+			}
+		}
 		if(e.getKeyCode() == KeyEvent.VK_F) {
 			if(gameStatus == "Run") {
 			player.Shoot = true;
@@ -451,6 +472,12 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 	}
 	
 	
+	}
+
+	public void mouseWheelMoved(MouseWheelEvent e) {
+		if(gameStatus == "Run" && e.getWheelRotation() != 0) {
+			player.inventory.cycle(e.getWheelRotation() > 0 ? 1 : -1);
+		}
 	}
 
 	public void mouseReleased(MouseEvent e) {

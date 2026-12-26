@@ -18,7 +18,7 @@ public class Enemy3 extends Entity {
 
 	private int maskx = 4 , masky = 8, maskw = 40, maskh = 35;
 	
-	public int Enemy3Life = 20;
+	public int Enemy3Life = 100;
 	//public static int Dano = 5;
 	
 	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
@@ -113,7 +113,7 @@ public class Enemy3 extends Entity {
 			if(e instanceof BShoot) {
 				if(Entity.isColliding(this , e)) {
 				isDamage = true;
-				Enemy3Life -= Player.Dano;
+				Enemy3Life -= ((BShoot) e).damage;
 	            Game.shoots.remove(i);
 				return;
 				}

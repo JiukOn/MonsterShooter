@@ -11,6 +11,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
+import com.jiukon.entity.Inventory;
 import com.jiukon.graficos.PixelFont;
 import com.jiukon.graficos.UI;
 import com.jiukon.world.World;
@@ -36,6 +37,7 @@ public class Menu {
 		{"WASD / Arrows","Move"},
 		{"Mouse click","Aim and shoot"},
 		{"X / F","Shoot forward"},
+		{"Q / E / Wheel / 1 to 7","Switch weapon"},
 		{"P","Pause"},
 		{"0","Save game"}
 	};
@@ -260,6 +262,8 @@ public class Menu {
 	 int points = 0;
 	 int life = 100;
 	 int ammo = 0;
+	 int weapons = -1;
+	 int slot = -1;
 	 try {
 		 String[] spl = str.split("/");
 		 for(int i = 0; i < spl.length; i++) {
@@ -283,6 +287,12 @@ public class Menu {
 			 case "Ammo":
 				 ammo = Integer.parseInt(spl2[1]);
 				 break;
+			 case "Weapons":
+				 weapons = Integer.parseInt(spl2[1]);
+				 break;
+			 case "Slot":
+				 slot = Integer.parseInt(spl2[1]);
+				 break;
 			 }
 		 }
 	 }catch(NumberFormatException e) {
@@ -291,11 +301,15 @@ public class Menu {
 	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0 || ammo > Game.player.maxammo) {
 		 return false;
 	 }
+	 Inventory inventory = weapons < 0 ? World.inventoryAt(level) : Inventory.fromCode(weapons, slot);
+	 if(inventory == null) {
+		 return false;
+	 }
 	 
 	 UI.maxPoints = Math.max(UI.maxPoints, maxPoints);
 	 UI.Points = points;
 	 Game.CUR_LEVEL = level;
-	 World.restartLevel("Map" + level + ".png", life, ammo);
+	 World.restartLevel("Map" + level + ".png", life, ammo, inventory);
 	 Game.gameStatus = "Run";
 	 pause = false;
 	 return true;

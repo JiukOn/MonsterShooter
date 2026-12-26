@@ -14,13 +14,16 @@ public class BShoot extends Entity{
 	private double dx, dy;
 	private double speed = 4;
 	
+	public final int damage;
+	
 	private int Life = 40, curlLife = 0;
 	
-	public BShoot(int x, int y, int height, int width, BufferedImage sprite,double dx,double dy) {
+	public BShoot(int x, int y, int height, int width, BufferedImage sprite,double dx,double dy,int damage) {
 		super(x, y, height, width, sprite);
 		
 		this.dx = dx;
 		this.dy = dy;
+		this.damage = damage;
 		
 	}
 

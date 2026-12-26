@@ -108,7 +108,7 @@ public void isCollidingwithBullet() {
 			if(Entity.isColliding(this , e)) {
 				Sound.EnemyHurtSound.play();
 				isDamage = true;
-				Enemy1Life -= Player.Dano;
+				Enemy1Life -= ((BShoot) e).damage;
 	            Game.shoots.remove(i);
 				return;
 			}

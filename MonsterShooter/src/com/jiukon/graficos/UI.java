@@ -4,6 +4,8 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
+import com.jiukon.entity.Gun;
+import com.jiukon.entity.Inventory;
 import com.jiukon.main.Game;
 
 public class UI {
@@ -19,17 +21,43 @@ public class UI {
 	private static final Color LOW_AMMO = new Color(255, 140, 150);
 	private static final Color BOSS_READY = new Color(130, 230, 140);
 
+	private static final Color SLOT_SELECTED = new Color(225, 191, 255);
+	private static final Color SLOT_LOCKED = new Color(84, 40, 96);
+	private static final Color LEVEL = new Color(255, 214, 110);
+
+	private static final int SLOT_WIDTH = 18;
+	private static final int SLOT_HEIGHT = 18;
 	private static final int LOW_SHOTS = 10;
 	private static final int AMMO_BLOCKS = 12;
 
 	private final BufferedImage bossOn = Game.spritesheet.getSprite(32, 224, 11, 8);
 	private final BufferedImage bossOff = Game.spritesheet.getSprite(32, 232, 11, 8);
 	private final BufferedImage bullet = Game.spritesheet.getSprite(48, 224, 8, 8);
+	private final BufferedImage[] locked = new BufferedImage[Gun.values().length];
+
+	public UI() {
+		for(Gun gun : Gun.values()) {
+			locked[gun.ordinal()] = silhouette(gun.right);
+		}
+	}
+
+	private static BufferedImage silhouette(BufferedImage sprite) {
+		BufferedImage shape = new BufferedImage(sprite.getWidth(), sprite.getHeight(), BufferedImage.TYPE_INT_ARGB);
+		for(int x = 0; x < sprite.getWidth(); x++) {
+			for(int y = 0; y < sprite.getHeight(); y++) {
+				if(sprite.getRGB(x, y) >>> 24 != 0) {
+					shape.setRGB(x, y, SLOT_LOCKED.getRGB());
+				}
+			}
+		}
+		return shape;
+	}
 
 	public void render(Graphics g) {
 		renderLife(g, 9, 6);
 		renderScore(g, 9, 18);
 		renderWeapon(g, 164, Game.Height - 30);
+		renderInventory(g, 9, Game.Height - 24);
 	}
 
 	private void renderLife(Graphics g, int x, int y) {
@@ -53,23 +81,42 @@ public class UI {
 
 	private void renderWeapon(Graphics g, int x, int y) {
 		int ammo = Game.player.ammo;
-		int shots = ammo / Game.player.shot;
-		BufferedImage weapon = Game.player.getWeaponSprite();
+		int shots = Game.player.getShots();
+		Gun gun = Game.player.inventory.getEquipped();
 
 		g.setColor(BACKGROUND);
 		g.fillRect(x, y, 67, 24);
-		if(weapon != null) {
-			g.drawImage(weapon, x + 3, y + 2, null);
+		if(gun != null) {
+			g.drawImage(gun.item, x + 3, y + 2, null);
 		}else {
 			g.drawImage(bullet, x + 6, y + 5, null);
 		}
-		boolean low = weapon != null && shots < LOW_SHOTS;
+		boolean low = gun != null && shots < LOW_SHOTS;
 		PixelFont.drawRight(g, "x" + shots, x + 63, y + 6, low ? LOW_AMMO : Color.white);
 
 		int full = (ammo * AMMO_BLOCKS + Game.player.maxammo - 1) / Game.player.maxammo;
 		for(int i = 0; i < AMMO_BLOCKS; i++) {
 			g.setColor(i < full ? AMMO : AMMO_EMPTY);
 			g.fillRect(x + 4 + i * 5, y + 17, 4, 4);
+		}
+	}
+
+	private void renderInventory(Graphics g, int x, int y) {
+		Inventory inventory = Game.player.inventory;
+		for(Gun gun : Gun.values()) {
+			int level = inventory.getLevel(gun);
+			g.setColor(BACKGROUND);
+			g.fillRect(x, y, SLOT_WIDTH, SLOT_HEIGHT);
+			g.drawImage(level > 0 ? gun.right : locked[gun.ordinal()], x + 1, y - 1, null);
+			for(int i = 0; i < Gun.MAX_LEVEL && level > 0; i++) {
+				g.setColor(i < level ? LEVEL : AMMO_EMPTY);
+				g.fillRect(x + 3 + i * 4, y + 14, 3, 2);
+			}
+			if(gun == inventory.getEquipped()) {
+				g.setColor(SLOT_SELECTED);
+				g.drawRect(x, y, SLOT_WIDTH - 1, SLOT_HEIGHT - 1);
+			}
+			x += SLOT_WIDTH;
 		}
 	}
 }

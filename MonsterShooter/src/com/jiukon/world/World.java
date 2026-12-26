@@ -18,15 +18,11 @@ import com.jiukon.entity.Enemy5;
 import com.jiukon.entity.Enemy6;
 import com.jiukon.entity.Enemy7;
 import com.jiukon.entity.Entity;
+import com.jiukon.entity.Gun;
+import com.jiukon.entity.Inventory;
 import com.jiukon.entity.Life;
 import com.jiukon.entity.Player;
-import com.jiukon.entity.Weapon1;
-import com.jiukon.entity.Weapon2;
-import com.jiukon.entity.Weapon3;
-import com.jiukon.entity.Weapon4;
-import com.jiukon.entity.Weapon5;
-import com.jiukon.entity.Weapon6;
-import com.jiukon.entity.Weapon7;
+import com.jiukon.entity.Weapon;
 import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
@@ -122,31 +118,9 @@ public class World {
 						//bullet
 						Game.entities.add(new Bullet(xx*16,yy*16,16,16,theme.bullet));
 						
-					}else if(pixelV == 0xFFffff00) {
+					}else if(Gun.fromColor(pixelV) != null) {
 						//weapon
-						Game.entities.add(new Weapon1(xx*16,yy*16,16,16,Entity.WEAPON1_EN));
-						
-					}else if(pixelV == 0xFFf000ff) {
-							//weapon2
-							Game.entities.add(new Weapon2(xx*16,yy*16,16,16,Entity.WEAPON2_EN));
-							
-					}else if(pixelV == 0xFFB8FF00) {
-						//weapon3
-						Game.entities.add(new Weapon3(xx*16,yy*16,16,16,Entity.WEAPON3_EN));
-						
-					}else if(pixelV == 0xFFFFA900) {
-						//weapon4
-						Game.entities.add(new Weapon4(xx*16,yy*16,16,16,Entity.WEAPON4_EN));
-						
-					}else if(pixelV == 0xFFFFD9A0) {
-						//weapon5
-						Game.entities.add(new Weapon5(xx*16,yy*16,16,16,Entity.WEAPON5_EN));
-						
-					}else if(pixelV == 0xFF2F9A94) {
-						Game.entities.add(new Weapon6(xx*16,yy*16,16,16,Entity.WEAPON6_EN));
-						
-					}else if(pixelV == 0xFFFF6E8C) {
-						Game.entities.add(new Weapon7(xx*16,yy*16,16,16,Entity.WEAPON7_EN));
+						Game.entities.add(new Weapon(xx*16,yy*16,Gun.fromColor(pixelV)));
 						
 					}
 				}
@@ -222,16 +196,36 @@ public class World {
 		}
 	}
 	
+	public static Inventory inventoryAt(int level) {
+		Inventory inventory = new Inventory();
+		for(int i = 1; i < level; i++) {
+			try {
+				BufferedImage map = ImageIO.read(World.class.getResource("/Map" + i + ".png"));
+				for(int xx = 0; xx < map.getWidth(); xx++) {
+					for(int yy = 0; yy < map.getHeight(); yy++) {
+						Gun gun = Gun.fromColor(map.getRGB(xx, yy));
+						if(gun != null) {
+							inventory.collect(gun);
+						}
+					}
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+		return inventory;
+	}
+	
 	public static void nextLevel(String level) {
 		int life = (int) Math.ceil((Game.player.life + Game.player.maxlife) / 2);
-		restartLevel(level, life, Game.player.maxammo);
+		restartLevel(level, life, Game.player.maxammo, Game.player.inventory);
 	}
 	
 	public static void restartLevel(String level) {
-		restartLevel(level, 100, 0);
+		restartLevel(level, 100, 0, new Inventory());
 	}
 	
-	public static void restartLevel(String level, int life, int ammo) {
+	public static void restartLevel(String level, int life, int ammo, Inventory inventory) {
 		Game.entities = new ArrayList<Entity>();
 		Game.enemies = new ArrayList<Enemy1>();
 		Game.enemies2 = new ArrayList<Enemy2>();
@@ -250,9 +244,11 @@ public class World {
 		Game.player.down = oldPlayer.down;
 		Game.player.life = life;
 		Game.player.ammo = ammo;
+		Game.player.inventory = inventory;
 		Game.levelPoints = UI.Points;
 		Game.levelLife = life;
 		Game.levelAmmo = ammo;
+		Game.levelInventory = inventory.copy();
 		Game.entities.add(Game.player);
     	Game.world = new World("/" + level);
      	return;
