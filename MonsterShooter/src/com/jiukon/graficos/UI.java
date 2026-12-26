@@ -12,6 +12,7 @@ public class UI {
 
 	public static int Points = 0;
 	public static int maxPoints = 0;
+	public static int lapStart = 0;
 
 	private static final Color BORDER = new Color(28, 8, 38);
 	private static final Color BACKGROUND = new Color(44, 0, 54);
@@ -54,6 +55,10 @@ public class UI {
 		return shape;
 	}
 
+	public static int getLapPoints() {
+		return Points - lapStart;
+	}
+
 	public void render(Graphics g) {
 		renderLife(g, 9, 6);
 		renderScore(g, 9, 18);
@@ -72,11 +77,12 @@ public class UI {
 	}
 
 	private void renderScore(Graphics g, int x, int y) {
-		boolean ready = Points >= Game.BOSS_MIN_POINTS;
+		int points = getLapPoints();
+		boolean ready = points >= Game.BOSS_MIN_POINTS;
 		g.setColor(BACKGROUND);
 		g.fillRect(x, y, 72, 12);
 		g.drawImage(ready ? bossOn : bossOff, x + 3, y + 2, null);
-		String text = ready ? "" + Points : Points + "/" + Game.BOSS_MIN_POINTS;
+		String text = ready ? "" + points : points + "/" + Game.BOSS_MIN_POINTS;
 		PixelFont.drawRight(g, text, x + 69, y + 3, ready ? BOSS_READY : Color.white);
 	}
 

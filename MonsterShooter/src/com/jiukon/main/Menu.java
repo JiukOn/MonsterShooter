@@ -82,6 +82,7 @@ public class Menu {
 			  Sound.BackMusic.loop();
 			  if(pause == false) {
 				  UI.Points = 0;
+				  UI.lapStart = 0;
 				  Game.CUR_LEVEL = 1;
 				  World.restartLevel("Map1.png");
 			  }
@@ -265,6 +266,7 @@ public class Menu {
 	 int ammo = 0;
 	 int weapons = -1;
 	 int slot = -1;
+	 int lapStart = 0;
 	 try {
 		 String[] spl = str.split("/");
 		 for(int i = 0; i < spl.length; i++) {
@@ -294,12 +296,15 @@ public class Menu {
 			 case "Slot":
 				 slot = Integer.parseInt(spl2[1]);
 				 break;
+			 case "Lap":
+				 lapStart = Integer.parseInt(spl2[1]);
+				 break;
 			 }
 		 }
 	 }catch(NumberFormatException e) {
 		 return false;
 	 }
-	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0) {
+	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0 || lapStart < 0 || lapStart > points) {
 		 return false;
 	 }
 	 Inventory inventory = weapons < 0 ? World.inventoryAt(level) : Inventory.fromCode(weapons, slot);
@@ -309,6 +314,7 @@ public class Menu {
 	 
 	 UI.maxPoints = Math.max(UI.maxPoints, maxPoints);
 	 UI.Points = points;
+	 UI.lapStart = lapStart;
 	 Game.CUR_LEVEL = level;
 	 World.restartLevel("Map" + level + ".png", life, Math.min(ammo, Game.player.maxammo), inventory);
 	 Game.gameStatus = "Run";

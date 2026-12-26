@@ -192,10 +192,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			
 			if(this.saveGame) {
 				this.saveGame = false;
-				String[] opt1 = {"Map","Score","Points","Life","Ammo","Weapons","Slot"};
+				String[] opt1 = {"Map","Score","Points","Life","Ammo","Weapons","Slot","Lap"};
 				Gun levelGun = levelInventory.getEquipped();
 				int[] opt2 = {Game.CUR_LEVEL,UI.maxPoints,levelPoints,levelLife,levelAmmo,
-						levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal()};
+						levelInventory.toCode(),levelGun == null ? 0 : levelGun.ordinal(),UI.lapStart};
 				boolean saved = Menu.saveGame(opt1,opt2,10);
 				showMessage(saved ? "Game saved - Level " + CUR_LEVEL : "Could not save the game");
 				
@@ -217,18 +217,23 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 Menu.updateRecord();
 		 CUR_LEVEL ++;
 		 if(CUR_LEVEL == MAX_LEVEL) {
-			    if(UI.Points < BOSS_MIN_POINTS) {
+			    if(UI.getLapPoints() < BOSS_MIN_POINTS) {
 			     CUR_LEVEL = 1;
+			     showMessage("Boss needs " + BOSS_MIN_POINTS + " points - Try again");
 			    }
 			 }
 		 if(CUR_LEVEL > MAX_LEVEL) {
 			 CUR_LEVEL = 1;
 		    }
+		 if(CUR_LEVEL == 1) {
+			 UI.lapStart = UI.Points;
+		 }
 		 String newWorld = "Map" + CUR_LEVEL + ".png";
 		 World.nextLevel(newWorld);
 	      }
 		}else if(gameStatus == "Game Over") {
 			UI.Points = 0;
+			UI.lapStart = 0;
 			gameoverFrames++;
 			if(gameoverFrames == 25) {
 				gameoverFrames = 0;
