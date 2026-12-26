@@ -12,10 +12,11 @@ public enum Gun {
 	BLUE(0xFFB8FF00, 2, 4, true, new int[] {2, 3, 4}, 16, 128, 32, 128, 48, 128, 0, 144, 16, 144),
 	FISH(0xFFFF6E8C, 1, 5, false, new int[] {3, 4, 5}, 48, 544, 0, 560, 16, 560, 32, 560, 48, 560),
 	CANDLE(0xFFFFD9A0, 2, 5, false, new int[] {4, 5, 6}, 48, 400, 0, 416, 16, 416, 32, 416, 48, 416),
-	GREEN(0xFFFFA900, 5, 6, false, new int[] {10, 12, 14}, 32, 176, 48, 176, 0, 192, 16, 192, 32, 192);
+	GREEN(0xFFFFA900, 5, 6, false, new int[] {14}, 32, 176, 48, 176, 0, 192, 16, 192, 32, 192);
 
 	public static final int MAX_LEVEL = 3;
 
+	public final int firstLevel;
 	public final int mapColor;
 	public final int cost;
 	public final int shotSize;
@@ -33,6 +34,7 @@ public enum Gun {
 		this.shotSize = shotSize;
 		this.twin = twin;
 		this.damage = damage;
+		this.firstLevel = MAX_LEVEL - damage.length + 1;
 		this.item = sprite(sprites, 0);
 		this.right = sprite(sprites, 1);
 		this.left = sprite(sprites, 2);
@@ -45,7 +47,7 @@ public enum Gun {
 	}
 
 	public int damageAt(int level) {
-		return damage[level - 1];
+		return damage[level - firstLevel];
 	}
 
 	public static Gun fromColor(int color) {

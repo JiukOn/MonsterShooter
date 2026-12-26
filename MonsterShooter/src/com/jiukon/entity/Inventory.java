@@ -17,9 +17,11 @@ public class Inventory {
 		if(getLevel(gun) == Gun.MAX_LEVEL) {
 			return false;
 		}
-		levels[gun.ordinal()]++;
-		if(getLevel(gun) == 1) {
+		if(getLevel(gun) == 0) {
+			levels[gun.ordinal()] = gun.firstLevel;
 			equipped = gun;
+		}else {
+			levels[gun.ordinal()]++;
 		}
 		return true;
 	}
@@ -67,9 +69,10 @@ public class Inventory {
 			if(level < 0 || level > Gun.MAX_LEVEL) {
 				return null;
 			}
-			inventory.levels[i] = level;
 			if(level > 0) {
-				inventory.equipped = Gun.values()[i];
+				Gun gun = Gun.values()[i];
+				inventory.levels[i] = Math.max(level, gun.firstLevel);
+				inventory.equipped = gun;
 			}
 			code /= 10;
 		}

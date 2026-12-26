@@ -18,7 +18,7 @@ public class Enemy3 extends Entity {
 
 	private int maskx = 4 , masky = 8, maskw = 40, maskh = 35;
 	
-	public int Enemy3Life = 100;
+	public int Enemy3Life = 140;
 	//public static int Dano = 5;
 	
 	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;

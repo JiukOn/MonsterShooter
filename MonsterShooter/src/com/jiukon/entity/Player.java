@@ -184,10 +184,10 @@ private void checkWeaponC() {
 		Entity atual = Game.entities.get(i);
 		if(atual instanceof Weapon && Entity.isColliding(this, atual)) {
 			Gun gun = ((Weapon) atual).gun;
+			boolean isNew = inventory.getLevel(gun) == 0;
 			boolean collected = inventory.collect(gun);
 			if(collected) {
-				int level = inventory.getLevel(gun);
-				Game.showMessage(level == 1 ? "New weapon!" : "Weapon level " + level + "!");
+				Game.showMessage(isNew ? "New weapon!" : "Weapon level " + inventory.getLevel(gun) + "!");
 			}
 			if(collected || addAmmo()) {
 				Game.entities.remove(atual);
