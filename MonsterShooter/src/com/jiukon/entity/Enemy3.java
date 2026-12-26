@@ -10,7 +10,7 @@ import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
 
-public class Enemy3 extends Entity {
+public class Enemy3 extends Ghost {
 
 	public static final int SIZE = 48;
 	
@@ -18,18 +18,15 @@ public class Enemy3 extends Entity {
 
 	private int maskx = 4 , masky = 8, maskw = 40, maskh = 35;
 	
-	public int Enemy3Life = 140;
 	//public static int Dano = 5;
 	
 	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
 	private BufferedImage[] Enemy3spr;
 	
 	private BufferedImage Enemy3Damagespr;
-	private int DamageFrames = 10, DamageCurrent = 0;
-	private boolean isDamage = false;
 	
 	public Enemy3(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite);
+		super(x, y, height, width, sprite, 140);
 		 
 		Enemy3spr = new BufferedImage [2];
 		Enemy3spr [0] = Game.spritesheet.getSprite(0, 240, SIZE, SIZE);
@@ -50,7 +47,7 @@ public class Enemy3 extends Entity {
 		*/
 		
 		if(isCollidingwithPlayer() == false) {
-		if(Game.rand.nextInt(100) < 90) {
+		if(canChase() && Game.rand.nextInt(100) < 90) {
 			
 		
 		int targetX = Game.player.getX() + (Game.player.getWidth() - SIZE) / 2;
@@ -83,17 +80,9 @@ public class Enemy3 extends Entity {
 			}
 		}
 		
-		isCollidingwithBullet();
+		takeHits();
 		
-		if(isDamage) {
-			DamageCurrent ++;
-			if(DamageCurrent >= DamageFrames) {
-				DamageCurrent = 0;
-				isDamage = false;
-			}
-		}
-		
-		if(Enemy3Life <= 0) {
+		if(life <= 0) {
 			DestroySelf();
 			UI.Points += 5 * Game.player.life;
 			return;
@@ -107,21 +96,9 @@ public class Enemy3 extends Entity {
 		Game.entities.remove(this);
 	}
 
-	public void isCollidingwithBullet() {
-		for(int i = 0; i < Game.shoots.size(); i++) {
-			Entity e = Game.shoots.get(i);
-			if(e instanceof BShoot) {
-				if(Entity.isColliding(this , e)) {
-				isDamage = true;
-				Enemy3Life -= ((BShoot) e).damage;
-	            Game.shoots.remove(i);
-				return;
-				}
-			}
-		}
-		}
-	
-
+	@Override
+	public void push(double dx, double dy, int distance) {
+	}
 
 	public boolean isCollidingwithPlayer () {
 		Rectangle enemy3Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
@@ -130,7 +107,7 @@ public class Enemy3 extends Entity {
 		return enemy3Current.intersects(player);
 	}
 
-	private boolean canMove(int xnext, int ynext) {
+	protected boolean canMove(int xnext, int ynext) {
 		return World.isfree(xnext, ynext + 3, SIZE, 42) && !isColliding(xnext, ynext);
 	}
 
@@ -154,6 +131,7 @@ public class Enemy3 extends Entity {
 			}else {
 				g.drawImage(Enemy3Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
 			}
+			renderEffects(g);
 			
 			//vizualizar bloco de colisão
 			/* g.setColor(Color.CYAN);

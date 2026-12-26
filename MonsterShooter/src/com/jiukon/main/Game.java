@@ -13,6 +13,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferStrategy;
@@ -42,7 +43,7 @@ import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.world.World;
 
-public class Game extends Canvas implements Runnable, KeyListener, MouseListener, MouseWheelListener {
+public class Game extends Canvas implements Runnable, KeyListener, MouseListener, MouseMotionListener, MouseWheelListener {
     private static final long serialVersionUID = 1L;
     
 	public static JFrame frame;
@@ -106,6 +107,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     	rand = new Random();
     	addKeyListener(this);
     	addMouseListener(this);
+    	addMouseMotionListener(this);
     	addMouseWheelListener(this);
     	setPreferredSize(new Dimension(Width*Scale,Height*Scale));
     	initFrame();
@@ -311,7 +313,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			renderBand(g, 125, message);
 		}
 		if(CUR_LEVEL == 1 && player.inventory.getEquipped() == null) {
-			renderBand(g, 35, "WASD / Arrows to move", "Grab a weapon, click to shoot", "Q / E to switch weapons");
+			renderBand(g, 35, "WASD / Arrows to move", "Grab a weapon, hold click to shoot", "R to reload", "Q / E to switch weapons");
 		}
 	}
 	
@@ -397,6 +399,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		if(e.getKeyCode() == KeyEvent.VK_X) {
 			if(gameStatus == "Run") {
 			player.Shoot = true;
+			player.shootHeld = true;
 			}
 		}
 		if(e.getKeyCode() == KeyEvent.VK_SPACE) {
@@ -421,7 +424,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			}
 		}
 		if(gameStatus == "Run") {
-			if(e.getKeyCode() == KeyEvent.VK_Q) {
+			if(e.getKeyCode() == KeyEvent.VK_R) {
+				player.reload();
+			}else if(e.getKeyCode() == KeyEvent.VK_Q) {
 				player.inventory.cycle(-1);
 			}else if(e.getKeyCode() == KeyEvent.VK_E) {
 				player.inventory.cycle(1);
@@ -432,6 +437,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		if(e.getKeyCode() == KeyEvent.VK_F) {
 			if(gameStatus == "Run") {
 			player.Shoot = true;
+			player.shootHeld = true;
 			}
 		 }
 		}
@@ -446,6 +452,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			player.up =false;
 		}else if(e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_S) {
 			player.down = false;
+		}
+		if(e.getKeyCode() == KeyEvent.VK_X || e.getKeyCode() == KeyEvent.VK_F) {
+			player.shootHeld = false;
 		}
 	
 		
@@ -465,10 +474,9 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 
 	public void mousePressed(MouseEvent e) {
 	if(gameStatus == "Run") {
-	Point target = crt.toGame(e.getX(), e.getY());
-	player.mx = target.x;
-	player.my = target.y;
+	aim(e);
 	player.MouseShoot = true;
+	player.mouseHeld = true;
 	}
 	
 	
@@ -480,9 +488,22 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		}
 	}
 
-	public void mouseReleased(MouseEvent e) {
-	
+	private void aim(MouseEvent e) {
+		Point target = crt.toGame(e.getX(), e.getY());
+		player.mx = target.x;
+		player.my = target.y;
+	}
+
+	public void mouseDragged(MouseEvent e) {
+		aim(e);
+	}
+
+	public void mouseMoved(MouseEvent e) {
 		
+	}
+
+	public void mouseReleased(MouseEvent e) {
+		player.mouseHeld = false;
 	}
 
 	public void mouseEntered(MouseEvent e) {

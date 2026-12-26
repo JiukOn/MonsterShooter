@@ -35,8 +35,9 @@ public class Menu {
 	private static final String RECORD_FILE = "record.txt";
 	private static final String[][] CONTROLS = {
 		{"WASD / Arrows","Move"},
-		{"Mouse click","Aim and shoot"},
+		{"Mouse click or hold","Aim and shoot"},
 		{"X / F","Shoot forward"},
+		{"R","Reload"},
 		{"Q / E / Wheel / 1 to 7","Switch weapon"},
 		{"P","Pause"},
 		{"0","Save game"}
@@ -165,7 +166,7 @@ public class Menu {
 	 
 	 g.setFont(text);
 	 for(int i = 0; i < CONTROLS.length; i++) {
-		 int y = 235 + i * 50;
+		 int y = 225 + i * 44;
 		 g.setColor(new Color(170, 90, 235));
 		 drawText(g, CONTROLS[i][0], 480 - 30 - textWidth(g, CONTROLS[i][0]), y);
 		 g.setColor(new Color(225, 191, 255));
@@ -298,7 +299,7 @@ public class Menu {
 	 }catch(NumberFormatException e) {
 		 return false;
 	 }
-	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0 || ammo > Game.player.maxammo) {
+	 if(level < 1 || level > Game.MAX_LEVEL || life < 1 || life > 100 || ammo < 0) {
 		 return false;
 	 }
 	 Inventory inventory = weapons < 0 ? World.inventoryAt(level) : Inventory.fromCode(weapons, slot);
@@ -309,7 +310,7 @@ public class Menu {
 	 UI.maxPoints = Math.max(UI.maxPoints, maxPoints);
 	 UI.Points = points;
 	 Game.CUR_LEVEL = level;
-	 World.restartLevel("Map" + level + ".png", life, ammo, inventory);
+	 World.restartLevel("Map" + level + ".png", life, Math.min(ammo, Game.player.maxammo), inventory);
 	 Game.gameStatus = "Run";
 	 pause = false;
 	 return true;

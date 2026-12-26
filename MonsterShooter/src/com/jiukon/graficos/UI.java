@@ -19,6 +19,7 @@ public class UI {
 	private static final Color AMMO = new Color(184, 56, 128);
 	private static final Color AMMO_EMPTY = new Color(84, 40, 96);
 	private static final Color LOW_AMMO = new Color(255, 140, 150);
+	private static final Color RESERVE = new Color(200, 160, 225);
 	private static final Color BOSS_READY = new Color(130, 230, 140);
 
 	private static final Color SLOT_SELECTED = new Color(225, 191, 255);
@@ -81,18 +82,23 @@ public class UI {
 
 	private void renderWeapon(Graphics g, int x, int y) {
 		int ammo = Game.player.ammo;
-		int shots = Game.player.getShots();
 		Gun gun = Game.player.inventory.getEquipped();
 
 		g.setColor(BACKGROUND);
 		g.fillRect(x, y, 67, 24);
 		if(gun != null) {
-			g.drawImage(gun.item, x + 3, y + 2, null);
+			g.drawImage(gun.item, x + 3, y + 1, null);
+			int loaded = Game.player.getLoaded(gun);
+			int reserve = Game.player.getReserve(gun);
+			String reserveText = "/" + reserve;
+			boolean low = loaded + reserve < LOW_SHOTS;
+			PixelFont.drawRight(g, reserveText, x + 63, y + 6, low ? LOW_AMMO : RESERVE);
+			boolean empty = low || loaded == 0 || Game.player.isReloading();
+			PixelFont.drawRight(g, "" + loaded, x + 62 - PixelFont.width(reserveText), y + 6, empty ? LOW_AMMO : Color.white);
 		}else {
 			g.drawImage(bullet, x + 6, y + 5, null);
+			PixelFont.drawRight(g, "x" + ammo, x + 63, y + 6, Color.white);
 		}
-		boolean low = gun != null && shots < LOW_SHOTS;
-		PixelFont.drawRight(g, "x" + shots, x + 63, y + 6, low ? LOW_AMMO : Color.white);
 
 		int full = (ammo * AMMO_BLOCKS + Game.player.maxammo - 1) / Game.player.maxammo;
 		for(int i = 0; i < AMMO_BLOCKS; i++) {

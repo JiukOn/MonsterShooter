@@ -1,26 +1,42 @@
 package com.jiukon.entity;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
 
 public enum Gun {
 
-	PURPLE(0xFFFFFF00, 1, 2, false, new int[] {1, 2, 3}, 0, 32, 0, 80, 16, 80, 32, 80, 48, 80),
-	PINK(0xFFF000FF, 1, 3, false, new int[] {2, 3, 4}, 32, 96, 0, 96, 16, 96, 48, 96, 0, 112),
-	TRUMPET(0xFF2F9A94, 2, 5, false, new int[] {3, 4, 5}, 48, 464, 0, 480, 16, 480, 32, 480, 48, 480),
-	BLUE(0xFFB8FF00, 2, 4, true, new int[] {2, 3, 4}, 16, 128, 32, 128, 48, 128, 0, 144, 16, 144),
-	FISH(0xFFFF6E8C, 1, 5, false, new int[] {3, 4, 5}, 48, 544, 0, 560, 16, 560, 32, 560, 48, 560),
-	CANDLE(0xFFFFD9A0, 2, 5, false, new int[] {4, 5, 6}, 48, 400, 0, 416, 16, 416, 32, 416, 48, 416),
-	GREEN(0xFFFFA900, 5, 6, false, new int[] {14}, 32, 176, 48, 176, 0, 192, 16, 192, 32, 192);
+	PURPLE(0xFFFFFF00, "Rapid fire", 1, new int[] {1, 2, 3}, new Clip(16, 8, 50), new Shot(4, 4, 112, 0xB98BE0, 0xFFFFFF, 0x3A1450),
+			0, 32, 0, 80, 16, 80, 32, 80, 48, 80),
+	PINK(0xFFF000FF, "Bouncing shots", 1, new int[] {2, 3, 4}, new Clip(8, 16, 70), new Shot(5, 4, 280, 0xFF7FC4, 0xFFE3F4, 0x5A1040),
+			32, 96, 0, 96, 16, 96, 48, 96, 0, 112),
+	TRUMPET(0xFF2F9A94, "Pushing blast", 2, new int[] {2, 3, 4}, new Clip(5, 28, 80), new Shot(5, 4, 60, 0xF0C860, 0xFFF3C8, 0x41301B),
+			48, 464, 0, 480, 16, 480, 32, 480, 48, 480),
+	BLUE(0xFFB8FF00, "Piercing claws", 2, new int[] {2, 3, 4}, new Clip(6, 22, 80), new Shot(4, 6, 240, 0x8E8CF0, 0xF2F2FF, 0x231452),
+			16, 128, 32, 128, 48, 128, 0, 144, 16, 144),
+	FISH(0xFFFF6E8C, "Chasing bubbles", 2, new int[] {3, 4, 5}, new Clip(5, 30, 90), new Shot(6, 2, 200, 0xD8FAFF, 0x4FC4DC, 0x10263C),
+			48, 544, 0, 560, 16, 560, 32, 560, 48, 560),
+	CANDLE(0xFFFFD9A0, "Spreading fire", 2, new int[] {3, 4, 5}, new Clip(4, 28, 90), new Shot(5, 3.5, 150, 0xFF9A30, 0xFFF0A0, 0x5A1C14),
+			48, 400, 0, 416, 16, 416, 32, 416, 48, 416),
+	GREEN(0xFFFFA900, "Slowing slime", 5, new int[] {14}, new Clip(4, 30, 100), new Shot(7, 3.5, 170, 0x5CC878, 0xD4FFD0, 0x143C2C),
+			32, 176, 48, 176, 0, 192, 16, 192, 32, 192);
 
 	public static final int MAX_LEVEL = 3;
 
 	public final int firstLevel;
 	public final int mapColor;
+	public final String trait;
 	public final int cost;
+	public final int clipSize;
+	public final int cooldown;
+	public final int reloadTicks;
 	public final int shotSize;
-	public final boolean twin;
+	public final double shotSpeed;
+	public final int range;
+	public final Color shotColor;
+	public final Color shotCore;
+	public final Color shotOutline;
 	public final BufferedImage item;
 	public final BufferedImage right;
 	public final BufferedImage left;
@@ -28,11 +44,19 @@ public enum Gun {
 	public final BufferedImage leftDamage;
 	private final int[] damage;
 
-	private Gun(int mapColor, int cost, int shotSize, boolean twin, int[] damage, int... sprites) {
+	private Gun(int mapColor, String trait, int cost, int[] damage, Clip clip, Shot shot, int... sprites) {
 		this.mapColor = mapColor;
+		this.trait = trait;
 		this.cost = cost;
-		this.shotSize = shotSize;
-		this.twin = twin;
+		this.clipSize = clip.size;
+		this.cooldown = clip.cooldown;
+		this.reloadTicks = clip.reloadTicks;
+		this.shotSize = shot.size;
+		this.shotSpeed = shot.speed;
+		this.range = shot.range;
+		this.shotColor = shot.color;
+		this.shotCore = shot.core;
+		this.shotOutline = shot.outline;
 		this.damage = damage;
 		this.firstLevel = MAX_LEVEL - damage.length + 1;
 		this.item = sprite(sprites, 0);
@@ -57,5 +81,32 @@ public enum Gun {
 			}
 		}
 		return null;
+	}
+
+	private static class Clip {
+
+		final int size, cooldown, reloadTicks;
+
+		Clip(int size, int cooldown, int reloadTicks) {
+			this.size = size;
+			this.cooldown = cooldown;
+			this.reloadTicks = reloadTicks;
+		}
+	}
+
+	private static class Shot {
+
+		final int size, range;
+		final double speed;
+		final Color color, core, outline;
+
+		Shot(int size, double speed, int range, int color, int core, int outline) {
+			this.size = size;
+			this.speed = speed;
+			this.range = range;
+			this.color = new Color(color);
+			this.core = new Color(core);
+			this.outline = new Color(outline);
+		}
 	}
 }

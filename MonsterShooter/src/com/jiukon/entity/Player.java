@@ -1,11 +1,13 @@
 package com.jiukon.entity;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
 import com.jiukon.main.Menu;
 import com.jiukon.world.Camera;
+import com.jiukon.world.Theme;
 import com.jiukon.world.World;
 
 public class Player extends Entity {
@@ -17,7 +19,7 @@ public class Player extends Entity {
 	public double speed = 0.6;
 	
 	public double life = 100, maxlife = 100;
-	public  int ammo = 0, maxammo = 204;
+	public  int ammo = 0, maxammo = 60;
 	
 	private int frames = 0,maxFrames = 5, index = 0,maxIndex = 3;
 	private boolean moved = false;
@@ -31,11 +33,30 @@ public class Player extends Entity {
 	
 	public Inventory inventory = new Inventory();
 	
+	private static final Color RELOAD_BORDER = new Color(28, 8, 38);
+	private static final Color RELOAD = new Color(255, 214, 110);
+	private static final int AMMO_PACK = 10;
+	private static final int PACK_RETURN_TICKS = 480;
+	private static final double WAVE_SPREAD = 0.35;
+	private static final int CLAW_GAP = 4;
+	
+	private final int[] clips = new int[Gun.values().length];
+	private Gun reloading;
+	private int reloadTicks = 0;
+	private int cooldown = 0;
+	private int packX = -1, packY = -1;
+	private int emptyTicks = 0;
+	
 	public boolean Shoot = false, MouseShoot = false;
+	public boolean shootHeld = false, mouseHeld = false;
 	public int mx,my;
 
 	public Player(int x, int y, int height, int width, BufferedImage sprite) {
 		super(x, y, height, width, sprite);
+		
+		for(Gun gun : Gun.values()) {
+			clips[gun.ordinal()] = gun.clipSize;
+		}
 		
 		rightPlayer = new BufferedImage[4];
 		leftPlayer = new BufferedImage[4];
@@ -93,17 +114,18 @@ public void tick() {
 		
 	this.checkWeaponC();
 	
-	if(MouseShoot) {	
-		MouseShoot = false;
+	tickReload();
+	if(cooldown > 0) {
+		cooldown--;
+	}else if(MouseShoot || mouseHeld) {
 		int px = dir == right_dir ? 16 : -6;
 		int py = 10;
 		double angle = Math.atan2(my - (this.getY()+py - Camera.y),mx - (this.getX()+px - Camera.x));
 		fire(px, py, Math.cos(angle), Math.sin(angle));
-	}
-	
-	if(Shoot) {
-		Shoot = false;
+		MouseShoot = false;
+	}else if(Shoot || shootHeld) {
 		fire(dir == right_dir ? 18 : -8, 8, dir == right_dir ? 1 : -1, 0);
+		Shoot = false;
 	}
 	
 	this.checkLifeC();
@@ -121,20 +143,69 @@ updateCamera();
 
 private void fire(int px, int py, double dx, double dy) {
 	Gun gun = inventory.getEquipped();
-	if(gun == null || ammo < gun.cost) {
+	if(gun == null || reloading != null || getLoaded(gun) == 0) {
 		return;
 	}
+	clips[gun.ordinal()] = getLoaded(gun) - 1;
 	ammo -= gun.cost;
-	int damage = inventory.getDamage();
-	Game.shoots.add(new BShoot(this.getX() + px, this.getY() + py, gun.shotSize, gun.shotSize, null, dx, dy, damage));
-	if(gun.twin) {
-		Game.shoots.add(new BShoot(this.getX() + px + 2, this.getY() + py + 10, gun.shotSize, gun.shotSize, null, dx, dy, damage));
+	cooldown = gun.cooldown;
+	int startX = this.getX() + px;
+	int startY = this.getY() + py;
+	if(World.hitsWall(startX, startY, gun.shotSize, gun.shotSize)) {
+		startX = this.getX() + (width - gun.shotSize) / 2;
+		startY = this.getY() + (height - gun.shotSize) / 2;
+	}
+	if(gun == Gun.TRUMPET) {
+		double angle = Math.atan2(dy, dx);
+		for(int i = -1; i <= 1; i++) {
+			addShot(gun, startX, startY, Math.cos(angle + i * WAVE_SPREAD), Math.sin(angle + i * WAVE_SPREAD));
+		}
+	}else if(gun == Gun.BLUE) {
+		addShot(gun, startX - dy * CLAW_GAP, startY + dx * CLAW_GAP, dx, dy);
+		addShot(gun, startX + dy * CLAW_GAP, startY - dx * CLAW_GAP, dx, dy);
+	}else {
+		addShot(gun, startX, startY, dx, dy);
 	}
 }
 
-public int getShots() {
+private void addShot(Gun gun, double x, double y, double dx, double dy) {
+	Game.shoots.add(new BShoot(x, y, gun, dx, dy, inventory.getDamage()));
+}
+
+private void tickReload() {
 	Gun gun = inventory.getEquipped();
-	return gun == null ? ammo : ammo / gun.cost;
+	if(reloading != gun) {
+		reloading = null;
+	}
+	if(reloading != null) {
+		reloadTicks++;
+		if(reloadTicks >= reloading.reloadTicks) {
+			clips[reloading.ordinal()] = reloading.clipSize;
+			reloading = null;
+		}
+	}else if(gun != null && getLoaded(gun) == 0) {
+		reload();
+	}
+}
+
+public void reload() {
+	Gun gun = inventory.getEquipped();
+	if(gun != null && reloading == null && clips[gun.ordinal()] < gun.clipSize && getReserve(gun) > 0) {
+		reloading = gun;
+		reloadTicks = 0;
+	}
+}
+
+public boolean isReloading() {
+	return reloading != null;
+}
+
+public int getLoaded(Gun gun) {
+	return Math.min(clips[gun.ordinal()], ammo / gun.cost);
+}
+
+public int getReserve(Gun gun) {
+	return ammo / gun.cost - getLoaded(gun);
 }
 
 private void updateCamera() {
@@ -161,13 +232,21 @@ private void checkLifeC() {
 }
 
 private void checkBulletC() {
+	boolean packLeft = false;
 	for(int i = 0; i < Game.entities.size(); i++) {
 		Entity atual = Game.entities.get(i);
 		if(atual instanceof Bullet) {
+			packLeft = true;
 			if(Entity.isColliding(this, atual) && addAmmo()) {
 				Game.entities.remove(atual);
+				packX = atual.getX();
+				packY = atual.getY();
 			}
 		}
+	}
+	emptyTicks = ammo == 0 && !packLeft && packX >= 0 ? emptyTicks + 1 : 0;
+	if(emptyTicks == PACK_RETURN_TICKS) {
+		Game.entities.add(new Bullet(packX, packY, 16, 16, Theme.of(Game.CUR_LEVEL).bullet));
 	}
 }
 
@@ -175,7 +254,7 @@ private boolean addAmmo() {
 	if(ammo >= maxammo) {
 		return false;
 	}
-	ammo = Math.min(maxammo, ammo + 20);
+	ammo = Math.min(maxammo, ammo + AMMO_PACK);
 	return true;
 }
 
@@ -187,7 +266,7 @@ private void checkWeaponC() {
 			boolean isNew = inventory.getLevel(gun) == 0;
 			boolean collected = inventory.collect(gun);
 			if(collected) {
-				Game.showMessage(isNew ? "New weapon!" : "Weapon level " + inventory.getLevel(gun) + "!");
+				Game.showMessage(isNew ? gun.trait + "!" : "Weapon level " + inventory.getLevel(gun) + "!");
 			}
 			if(collected || addAmmo()) {
 				Game.entities.remove(atual);
@@ -213,6 +292,12 @@ public void render(Graphics g) {
 		if(gun != null) {
 			g.drawImage(isDamage ? gun.leftDamage : gun.left, px - GunDistanceX, py + GunDistanceY, null);
 		}
+	}
+	if(reloading != null) {
+		g.setColor(RELOAD_BORDER);
+		g.fillRect(px - 1, py - 6, 18, 4);
+		g.setColor(RELOAD);
+		g.fillRect(px, py - 5, 16 * reloadTicks / reloading.reloadTicks, 2);
 	}
 }
 }

@@ -242,6 +242,10 @@ public class World {
 		Game.player.left = oldPlayer.left;
 		Game.player.up = oldPlayer.up;
 		Game.player.down = oldPlayer.down;
+		Game.player.shootHeld = oldPlayer.shootHeld;
+		Game.player.mouseHeld = oldPlayer.mouseHeld;
+		Game.player.mx = oldPlayer.mx;
+		Game.player.my = oldPlayer.my;
 		Game.player.life = life;
 		Game.player.ammo = ammo;
 		Game.player.inventory = inventory;

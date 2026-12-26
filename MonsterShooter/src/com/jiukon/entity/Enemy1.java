@@ -10,24 +10,21 @@ import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
 
-public class Enemy1 extends Entity{
+public class Enemy1 extends Ghost {
 	
 	private double speed = 0.4;
 
 	private int maskx = 8 , masky = 8, maskw = 10, maskh = 10;
 	
-	public int Enemy1Life = 2;
 	//public static int Dano = 1;
 	
 	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
 	private BufferedImage[] Enemy1spr;
 	
 	private BufferedImage Enemy1Damagespr;
-	private int DamageFrames= 10, DamageCurrent = 0;
-	private boolean isDamage = false;
 	
 	public Enemy1(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, null);
+		super(x, y, height, width, null, 2);
 		
 		Enemy1spr = new BufferedImage [2];
 		Enemy1spr [0] = Game.spritesheet.getSprite(32,32, 16 , 16);
@@ -46,7 +43,7 @@ maskh = 8;
 	*/
 	
 	if(isCollidingwithPlayer() == false) {
-	if(Game.rand.nextInt(100) < 80) {
+	if(canChase() && Game.rand.nextInt(100) < 80) {
 		
 	
 	if((int)x < Game.player.getX()  && World.isfree((int)(x+speed), this.getY()) && !isColliding((int)(x+speed), this.getY())) {
@@ -77,17 +74,9 @@ maskh = 8;
 	}
 	
 	
-	isCollidingwithBullet();
-	
-	if(isDamage) {
-		DamageCurrent ++;
-		if(DamageCurrent >= DamageFrames) {
-			DamageCurrent = 0;
-			isDamage = false;
-		}
-	}
+	takeHits();
 		
-	if(Enemy1Life <= 0) {
+	if(life <= 0) {
 		DestroySelf();
 		UI.Points += 1 * Game.player.life;
 		return;
@@ -101,21 +90,11 @@ public void DestroySelf() {
 	Game.entities.remove(this);
 }
 
-public void isCollidingwithBullet() {
-	for(int i = 0; i < Game.shoots.size(); i++) {
-		Entity e = Game.shoots.get(i);
-		if(e instanceof BShoot) {
-			if(Entity.isColliding(this , e)) {
-				Sound.EnemyHurtSound.play();
-				isDamage = true;
-				Enemy1Life -= ((BShoot) e).damage;
-	            Game.shoots.remove(i);
-				return;
-			}
-		}
-	}
+@Override
+protected void hurt(int damage) {
+	Sound.EnemyHurtSound.play();
+	super.hurt(damage);
 }
-
 
 public boolean isCollidingwithPlayer () {
 	Rectangle enemy1Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
@@ -144,6 +123,7 @@ public boolean isColliding(int xnext, int ynext) {
 		}else {
 			g.drawImage(Enemy1Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
 		}
+		renderEffects(g);
 		
 		//vizualizar bloco de colisão
 		/* g.setColor(Color.CYAN);

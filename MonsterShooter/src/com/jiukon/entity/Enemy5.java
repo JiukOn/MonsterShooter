@@ -10,24 +10,21 @@ import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.World;
 
-public class Enemy5 extends Entity {
+public class Enemy5 extends Ghost {
 
 	private double speed = 0.5;
 
 	private int maskx = 8 , masky = 8, maskw = 10, maskh = 10;
 	
-	public int Enemy5Life = 6;
 	//public static int Dano = 1;
 	
 	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
 	private BufferedImage[] Enemy5spr;
 	
 	private BufferedImage Enemy5Damagespr;
-	private int DamageFrames = 10, DamageCurrent = 0;
-	private boolean isDamage = false;
 	
 	public Enemy5(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite);
+		super(x, y, height, width, sprite, 6);
 		 
 		Enemy5spr = new BufferedImage [2];
 		Enemy5spr [0] = Game.spritesheet.getSprite(0,400, 16 , 16);
@@ -46,7 +43,7 @@ public class Enemy5 extends Entity {
 		*/
 		
 		if(isCollidingwithPlayer() == false) {
-		if(Game.rand.nextInt(100) < 72) {
+		if(canChase() && Game.rand.nextInt(100) < 72) {
 			
 		
 		if((int)x < Game.player.getX()  && World.isfree((int)(x+speed), this.getY()) && !isColliding((int)(x+speed), this.getY())) {
@@ -76,17 +73,9 @@ public class Enemy5 extends Entity {
 			}
 		}
 		
-		isCollidingwithBullet();
+		takeHits();
 		
-		if(isDamage) {
-			DamageCurrent ++;
-			if(DamageCurrent >= DamageFrames) {
-				DamageCurrent = 0;
-				isDamage = false;
-			}
-		}
-		
-		if(Enemy5Life <= 0) {
+		if(life <= 0) {
 			DestroySelf();
 			UI.Points += 3 * Game.player.life;
 			return;
@@ -99,22 +88,6 @@ public class Enemy5 extends Entity {
 		Game.enemies5.remove(this);
 		Game.entities.remove(this);
 	}
-
-	public void isCollidingwithBullet() {
-		for(int i = 0; i < Game.shoots.size(); i++) {
-			Entity e = Game.shoots.get(i);
-			if(e instanceof BShoot) {
-				if(Entity.isColliding(this , e)) {
-				isDamage = true;
-				Enemy5Life -= ((BShoot) e).damage;
-	            Game.shoots.remove(i);
-				return;
-				}
-			}
-		}
-		}
-	
-
 
 	public boolean isCollidingwithPlayer () {
 		Rectangle enemy5Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
@@ -143,6 +116,7 @@ public class Enemy5 extends Entity {
 			}else {
 				g.drawImage(Enemy5Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
 			}
+			renderEffects(g);
 			
 			//vizualizar bloco de colisão
 			/* g.setColor(Color.CYAN);
