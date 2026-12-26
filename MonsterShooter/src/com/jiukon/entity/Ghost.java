@@ -240,7 +240,7 @@ public abstract class Ghost extends Entity {
 		startPush(dx, dy, distance);
 	}
 
-	private void startPush(double dx, double dy, int distance) {
+	protected void startPush(double dx, double dy, int distance) {
 		pushX = dx * PUSH_SPEED;
 		pushY = dy * PUSH_SPEED;
 		pushTicks = distance / PUSH_SPEED;

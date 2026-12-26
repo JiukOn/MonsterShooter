@@ -11,8 +11,6 @@ import com.jiukon.world.World;
 
 public class Enemy3 extends Ghost {
 
-	public enum Mouth { NORMAL, WIDE, SHUT }
-
 	public static final int SIZE = 48;
 	private static final int MAX_LIFE = 175;
 	private static final double SPEED = 0.36;
@@ -27,8 +25,13 @@ public class Enemy3 extends Ghost {
 	private static final int BITE_WAIT_TICKS = 25;
 	private static final int REPEAT_CHANCE = 25;
 
-	private final BufferedImage[] wide = {sprite(640), sprite(688)};
-	private final BufferedImage[] shut = {sprite(736), sprite(784)};
+	private static final int WALK_JAW = 2;
+	private static final int WALK_JAW_TICKS = 24;
+	private static final double WALK_JAW_SPEED = 0.15;
+
+	private final BearFace face = new BearFace();
+	private double jaw = 0;
+	private int walkTicks = 0;
 	private BearAttack attack;
 	private int wait = FIRST_WAIT;
 	private int biteWait = 0;
@@ -53,10 +56,6 @@ public class Enemy3 extends Ghost {
 		return Game.enemies3;
 	}
 
-	private static BufferedImage sprite(int y) {
-		return Game.spritesheet.getSprite(0, y, SIZE, SIZE);
-	}
-
 	private boolean isFurious() {
 		return life <= fullLife / 2;
 	}
@@ -68,6 +67,15 @@ public class Enemy3 extends Ghost {
 			biteWait = Math.max(0, biteWait - 1);
 		}
 		super.tick();
+		moveJaw();
+	}
+
+	private void moveJaw() {
+		walkTicks++;
+		int walkJaw = walkTicks / WALK_JAW_TICKS % 2 * WALK_JAW;
+		boolean settled = jaw >= 0 && jaw <= WALK_JAW;
+		double speed = attack != null ? attack.jawSpeed() : settled ? WALK_JAW_SPEED : 1;
+		jaw = approach(jaw, attack == null ? walkJaw : attack.jaw(), speed);
 	}
 
 	@Override
@@ -89,7 +97,7 @@ public class Enemy3 extends Ghost {
 	}
 
 	private BearAttack chooseAttack() {
-		if(biteWait == 0 && playerGap() <= BearBite.REACH - 4 && hasStraightPath()) {
+		if(biteWait == 0 && playerGap() <= BearBite.TRIGGER_GAP && hasStraightPath()) {
 			return new BearBite(this);
 		}
 		if(wait > 0) {
@@ -100,18 +108,20 @@ public class Enemy3 extends Ghost {
 		return burrow ? new BearBurrow(this) : new BearBeam(this, isFurious() ? 2 : 1);
 	}
 
+	@Override
+	public boolean isCollidingwithPlayer() {
+		boolean touchingBody = super.isCollidingwithPlayer();
+		return attack == null ? touchingBody : attack.touchesPlayer(touchingBody);
+	}
+
 	private double playerGap() {
 		double gapX = Math.max(x + maskx - Game.player.x - 16, Game.player.x - x - maskx - maskw);
 		double gapY = Math.max(y + masky - Game.player.y - 16, Game.player.y - y - masky - maskh);
 		return Math.hypot(Math.max(0, gapX), Math.max(0, gapY));
 	}
 
-	double bodyCenterX() {
-		return x + maskx + maskw / 2.0;
-	}
-
-	double bodyCenterY() {
-		return y + masky + maskh / 2.0;
+	BufferedImage teeth() {
+		return face.teethAt(jaw);
 	}
 
 	void surface() {
@@ -240,11 +250,7 @@ public class Enemy3 extends Ghost {
 
 	@Override
 	protected BufferedImage currentSprite() {
-		Mouth mouth = attack == null ? Mouth.NORMAL : attack.mouth();
-		if(mouth == Mouth.NORMAL) {
-			return super.currentSprite();
-		}
-		return (mouth == Mouth.WIDE ? wide : shut)[isDamage ? 1 : 0];
+		return face.at(jaw, isDamage);
 	}
 
 	@Override

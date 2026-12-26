@@ -21,7 +21,15 @@ public abstract class BearAttack {
 
 	public abstract boolean tick();
 
-	public abstract Enemy3.Mouth mouth();
+	public abstract int jaw();
+
+	public double jawSpeed() {
+		return 1;
+	}
+
+	public boolean touchesPlayer(boolean touchingBody) {
+		return touchingBody;
+	}
 
 	public int damage(int touchDamage) {
 		return touchDamage;
@@ -38,7 +46,11 @@ public abstract class BearAttack {
 	}
 
 	public void renderBody(Graphics g, BufferedImage sprite) {
-		g.drawImage(sprite, bear.getX() - Camera.x, bear.getY() - Camera.y, null);
+		drawAt(g, sprite, 0, 0);
+	}
+
+	protected void drawAt(Graphics g, BufferedImage sprite, int offsetX, int offsetY) {
+		g.drawImage(sprite, bear.getX() + offsetX - Camera.x, bear.getY() + offsetY - Camera.y, null);
 	}
 
 	public void render(Graphics g) {

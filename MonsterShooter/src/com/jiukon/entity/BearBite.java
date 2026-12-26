@@ -1,99 +1,154 @@
 package com.jiukon.entity;
 
 import java.awt.Graphics;
-import java.awt.Polygon;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 
-import com.jiukon.world.Camera;
+import com.jiukon.main.Game;
 
 public class BearBite extends BearAttack {
 
-	public static final int REACH = 24;
+	public static final int TRIGGER_GAP = 20;
 
 	private static final int DAMAGE = 22;
-	private static final int WARN_TICKS = 50;
+	private static final int WARN_TICKS = 42;
 	private static final int AIM_TICKS = 6;
-	private static final double LUNGE_SPEED = 2.6;
-	private static final int REST_TICKS = 20;
-	private static final int TEETH = 5;
+	private static final int REACH = 36;
+	private static final double LUNGE_SPEED = 3.6;
+	private static final int REST_TICKS = 14;
+	private static final int HOLD_TICKS = 22;
+	private static final int CHEW_TICKS = 5;
+	private static final int GRIP = -3;
+	private static final int GRIP_OPEN = 2;
+	private static final double GRIP_SPEED = 3;
+	private static final int JUMP_BACK = 36;
+	private static final int PULL_BACK = 6;
+	private static final int SHAKE_TICKS = 16;
+	private static final int MOUTH_X = 24;
+	private static final int MOUTH_Y = 32;
+	private static final int MOUTH_HALF = 11;
+	private static final int PLAYER_MARGIN = 2;
 
+	private enum Step { WARN, LUNGE, HOLD, REST }
+
+	private Step step = Step.WARN;
 	private double angle;
 	private double lunged = 0;
-	private int rest = 0;
 
 	public BearBite(Enemy3 bear) {
 		super(bear);
-		angle = bear.playerAngle();
+		aim();
+	}
+
+	private void aim() {
+		angle = Math.atan2(Game.player.y + 8 - bear.y - MOUTH_Y, Game.player.x + 8 - bear.x - MOUTH_X);
+	}
+
+	private void start(Step next) {
+		step = next;
+		ticks = 0;
 	}
 
 	@Override
 	public boolean tick() {
 		ticks++;
-		if(ticks <= WARN_TICKS) {
+		switch(step) {
+		case WARN:
 			if(ticks <= AIM_TICKS) {
-				angle = bear.playerAngle();
+				aim();
+			}
+			if(ticks >= WARN_TICKS) {
+				start(Step.LUNGE);
 			}
 			return false;
+		case LUNGE:
+			lunged += LUNGE_SPEED;
+			if(!bear.stepAngle(angle, LUNGE_SPEED) || lunged >= REACH) {
+				start(Step.REST);
+			}
+			return false;
+		case HOLD:
+			followPlayer();
+			if(ticks >= HOLD_TICKS) {
+				bear.startPush(-Math.cos(angle), -Math.sin(angle), JUMP_BACK);
+				start(Step.REST);
+			}
+			return false;
+		default:
+			return ticks >= REST_TICKS;
 		}
-		if(rest > 0) {
-			rest--;
-			return rest == 0;
+	}
+
+	private void followPlayer() {
+		double offsetX = Game.player.x + 8 - bear.x - MOUTH_X;
+		double offsetY = Game.player.y + 8 - bear.y - MOUTH_Y;
+		bear.step(limit(offsetX), limit(offsetY));
+	}
+
+	private static double limit(double offset) {
+		return Math.max(-GRIP_SPEED, Math.min(GRIP_SPEED, offset));
+	}
+
+	@Override
+	public boolean touchesPlayer(boolean touchingBody) {
+		if(step == Step.WARN) {
+			return touchingBody;
 		}
-		lunged += LUNGE_SPEED;
-		if(!bear.stepAngle(angle, LUNGE_SPEED) || lunged >= REACH) {
-			rest = REST_TICKS;
+		if(step != Step.LUNGE) {
+			return false;
 		}
-		return false;
+		Rectangle mouth = new Rectangle(bear.getX() + MOUTH_X - MOUTH_HALF, bear.getY() + MOUTH_Y - MOUTH_HALF, MOUTH_HALF * 2, MOUTH_HALF * 2);
+		return mouth.intersects(Game.player.getX() + PLAYER_MARGIN, Game.player.getY() + PLAYER_MARGIN, 16 - PLAYER_MARGIN * 2, 16 - PLAYER_MARGIN * 2);
 	}
 
 	@Override
 	public void hitPlayer() {
-		if(ticks > WARN_TICKS && rest == 0) {
-			rest = REST_TICKS;
+		if(step == Step.LUNGE) {
+			start(Step.HOLD);
 		}
 	}
 
 	@Override
 	public int damage(int touchDamage) {
-		return ticks > WARN_TICKS && rest == 0 ? DAMAGE : touchDamage;
+		return step == Step.LUNGE ? DAMAGE : touchDamage;
 	}
 
 	@Override
-	public Enemy3.Mouth mouth() {
-		return rest > 0 ? Enemy3.Mouth.SHUT : Enemy3.Mouth.WIDE;
+	public int jaw() {
+		if(step == Step.WARN || step == Step.LUNGE) {
+			return BearFace.OPEN;
+		}
+		if(step == Step.HOLD) {
+			return ticks / CHEW_TICKS % 2 == 0 ? GRIP : GRIP_OPEN;
+		}
+		return BearFace.CLOSED;
 	}
 
 	@Override
-	public void renderGround(Graphics g) {
-		if(rest > 0) {
-			return;
-		}
-		double dx = Math.cos(angle);
-		double dy = Math.sin(angle);
-		double centerX = bear.bodyCenterX() - Camera.x;
-		double centerY = bear.bodyCenterY() - Camera.y;
-		double side = Math.abs(dx) * 18 + Math.abs(dy) * 20;
-		double edge = Math.min(20 / Math.max(0.01, Math.abs(dx)), 18 / Math.max(0.01, Math.abs(dy)));
-		double far = edge + REACH - lunged;
-		boolean blink = ticks / 5 % 2 == 0;
-		for(int i = 0; i < TEETH; i++) {
-			double from = -side + side * 2 * i / TEETH;
-			double to = from + side * 2 / TEETH;
-			g.setColor(OUTLINE);
-			g.fillPolygon(tooth(centerX, centerY, dx, dy, from, to, far, 13));
-			g.setColor(blink ? LIGHT : GREEN);
-			g.fillPolygon(tooth(centerX, centerY, dx, dy, from + 1.5, to - 1.5, far - 2, 9));
-		}
+	public double jawSpeed() {
+		return step == Step.WARN ? 0.4 : step == Step.HOLD ? 1.5 : 3;
 	}
 
-	private static Polygon tooth(double centerX, double centerY, double dx, double dy, double from, double to, double far, int length) {
-		Polygon tooth = new Polygon();
-		addPoint(tooth, centerX, centerY, dx, dy, far, (from + to) / 2);
-		addPoint(tooth, centerX, centerY, dx, dy, far - length, from);
-		addPoint(tooth, centerX, centerY, dx, dy, far - length, to);
-		return tooth;
+	@Override
+	public void renderBody(Graphics g, BufferedImage sprite) {
+		double back = 0;
+		int shake = 0;
+		if(step == Step.WARN) {
+			back = PULL_BACK * Math.min(1, ticks * 1.5 / WARN_TICKS);
+			shake = ticks > WARN_TICKS - SHAKE_TICKS ? ticks / 2 % 2 : 0;
+		}else if(step == Step.LUNGE) {
+			back = Math.max(0, PULL_BACK - lunged);
+		}
+		int offsetX = (int) Math.round(-Math.cos(angle) * back) + shake;
+		int offsetY = (int) Math.round(-Math.sin(angle) * back);
+		drawAt(g, sprite, offsetX, offsetY);
 	}
 
-	private static void addPoint(Polygon shape, double centerX, double centerY, double dx, double dy, double ahead, double side) {
-		shape.addPoint((int) Math.round(centerX + dx * ahead - dy * side), (int) Math.round(centerY + dy * ahead + dx * side));
+	@Override
+	public void render(Graphics g) {
+		if(step == Step.HOLD) {
+			Game.player.render(g);
+			drawAt(g, bear.teeth(), 0, 0);
+		}
 	}
 }

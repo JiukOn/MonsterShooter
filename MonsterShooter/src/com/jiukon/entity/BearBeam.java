@@ -121,8 +121,8 @@ public class BearBeam extends BearAttack {
 	}
 
 	@Override
-	public Enemy3.Mouth mouth() {
-		return step == Step.REST ? Enemy3.Mouth.SHUT : Enemy3.Mouth.WIDE;
+	public int jaw() {
+		return step == Step.REST ? BearFace.CLOSED : BearFace.OPEN;
 	}
 
 	@Override
