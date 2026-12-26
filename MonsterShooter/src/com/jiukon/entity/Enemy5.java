@@ -1,130 +1,38 @@
 package com.jiukon.entity;
 
-import java.awt.Graphics;
-import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
-import com.jiukon.main.Sound;
-import com.jiukon.world.Camera;
-import com.jiukon.world.World;
 
 public class Enemy5 extends Ghost {
 
-	private double speed = 0.5;
+	private static final int LEAD = 32;
+	private static final int LEAD_DISTANCE = 36;
+	private static final int FIRE_GAP = 14;
+	private static final int FIRE_SIGHT = 130;
 
-	private int maskx = 8 , masky = 8, maskw = 10, maskh = 10;
-	
-	//public static int Dano = 1;
-	
-	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
-	private BufferedImage[] Enemy5spr;
-	
-	private BufferedImage Enemy5Damagespr;
-	
+	private double fireX = x, fireY = y;
+
 	public Enemy5(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite, 6);
-		 
-		Enemy5spr = new BufferedImage [2];
-		Enemy5spr [0] = Game.spritesheet.getSprite(0,400, 16 , 16);
-		Enemy5spr [1] = Game.spritesheet.getSprite(16,400, 16 , 16);
-		
-		Enemy5Damagespr = Game.spritesheet.getSprite(32,400, 16 , 16);
+		super(x, y, height, width, 6, 4, 3, 0, 400, 16, 400, 32, 400);
 	}
-	public void tick() {
-		
-		/*
-	variaveis do bloco de colisão
-	maskx = 5 ;
-	masky = 5;
-	maskw =8;
-	maskh = 8;
-		*/
-		
-		if(isCollidingwithPlayer() == false) {
-		if(canChase() && Game.rand.nextInt(100) < 72) {
-			
-		
-		if((int)x < Game.player.getX()  && World.isfree((int)(x+speed), this.getY()) && !isColliding((int)(x+speed), this.getY())) {
-			x += speed;
-		}else if((int)x > Game.player.getX()  && World.isfree((int)(x-speed), this.getY()) && !isColliding ((int)(x-speed), this.getY())) {
-			x -= speed;
-		}
-		if((int)y < Game.player.getY() && World.isfree(this.getX(), (int)(y + speed)) && !isColliding (this.getX(), (int)(y + speed))) {
-			y += speed;
-		}else if((int)y > Game.player.getY() && World.isfree(this.getX(), (int)(y - speed)) && !isColliding(this.getX(), (int)(y - speed))) {
-			y -= speed;
-		 }
-		}
-		
-			frames++;
-			if(frames == maxFrames) {
-				frames = 0;
-				index++;
-				if(index> maxIndex) 
-					index = 0;	
-				}
-		}else {
-			if(Game.rand.nextInt(100) < 18) {
-				     Sound.HurtSound.play();
-				Game.player.life -= 2;
-			Player.isDamage = true;
+
+	@Override
+	protected List<Enemy5> peers() {
+		return Game.enemies5;
+	}
+
+	@Override
+	protected void act() {
+		int lead = playerDistance() > LEAD_DISTANCE ? LEAD : 0;
+		chase(Game.player.getX() + Game.player.moveX() * lead, Game.player.getY() + Game.player.moveY() * lead, 0.5, 72);
+		if(Math.hypot(x - fireX, y - fireY) >= FIRE_GAP) {
+			if(playerDistance() < FIRE_SIGHT) {
+				Game.fires.add(new Fire((int) fireX, (int) fireY));
 			}
+			fireX = x;
+			fireY = y;
 		}
-		
-		takeHits();
-		
-		if(life <= 0) {
-			DestroySelf();
-			UI.Points += 3 * Game.player.life;
-			return;
-		}
-		
 	}
-
-	public void DestroySelf() {
-
-		Game.enemies5.remove(this);
-		Game.entities.remove(this);
-	}
-
-	public boolean isCollidingwithPlayer () {
-		Rectangle enemy5Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
-		Rectangle player = new Rectangle(Game.player.getX(), Game.player.getY(),16,16);
-
-		return enemy5Current.intersects(player);
-	}
-
-	public boolean isColliding(int xnext, int ynext) {
-		Rectangle enemy5Current = new Rectangle(xnext + maskx, ynext + masky, maskw, maskh);
-		for(int i = 0; i< Game.enemies5.size(); i++) {
-			Enemy5 e  = Game.enemies5.get(i);
-			if (e == this) 
-				continue;
-			Rectangle enemy5Target = new Rectangle(e.getX() + maskx,e.getY() + masky, maskw, maskh);
-			if(enemy5Current.intersects(enemy5Target)) {
-				return true;
-			}
-		}
-		return false;
-		
-	}
-		public void render(Graphics g) {
-			if(!isDamage) {
-			g.drawImage(Enemy5spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}else {
-				g.drawImage(Enemy5Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}
-			renderEffects(g);
-			
-			//vizualizar bloco de colisão
-			/* g.setColor(Color.CYAN);
-			g.fillRect(this.getX() + maskx - Camera.x , this.getY() + masky  - Camera.y , maskw, maskh );*/
-		}
-
-		
-	}
-
-	
-
+}

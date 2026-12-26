@@ -34,7 +34,9 @@ import com.jiukon.entity.Enemy4;
 import com.jiukon.entity.Enemy5;
 import com.jiukon.entity.Enemy6;
 import com.jiukon.entity.Enemy7;
+import com.jiukon.entity.EnemyShot;
 import com.jiukon.entity.Entity;
+import com.jiukon.entity.Fire;
 import com.jiukon.entity.Gun;
 import com.jiukon.entity.Inventory;
 import com.jiukon.entity.Player;
@@ -113,6 +115,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     public static List<Enemy6> enemies6;
     public static List<Enemy7> enemies7;
     public static List<BShoot> shoots;
+    public static List<EnemyShot> enemyShots;
+    public static List<Fire> fires;
     
     public Game() {
   //open program
@@ -137,6 +141,8 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
       	enemies6= new ArrayList<Enemy6>();
       	enemies7= new ArrayList<Enemy7>();
       	shoots = new ArrayList<BShoot>();
+      	enemyShots = new ArrayList<EnemyShot>();
+      	fires = new ArrayList<Fire>();
     	spritesheet = new Spritesheet("/SpriteSheet.png");
     	ui = new UI();
     	player= new Player (0,0,16,16,spritesheet.getSprite(0,16,16,16));
@@ -226,6 +232,14 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 shoots.get(i).tick();
 	     }
 	 
+	 for(int i = enemyShots.size() - 1; i >= 0; i--) {
+		 enemyShots.get(i).tick();
+	     }
+	 
+	 for(int i = fires.size() - 1; i >= 0; i--) {
+		 fires.get(i).tick();
+	     }
+	 
 	 if(enemies.size() == 0 && enemies2.size() == 0 && enemies3.size() == 0 && enemies4.size() == 0 && enemies5.size() == 0 && enemies6.size() == 0 && enemies7.size() == 0 ) {
 		 Menu.updateRecord();
 		 CUR_LEVEL ++;
@@ -301,6 +315,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		g.fillRect(0,0, Width, Height);
 		
 		world.render(g);
+		 for(int i = 0; i < fires.size(); i++) {
+			 fires.get(i).render(g);
+		 }
+		 
 		 for(int i = 0; i < entities.size(); i++) {
 			 Entity e = entities.get(i);
 			 e.render(g);
@@ -308,6 +326,10 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 
 		 for(int i = 0; i < shoots.size(); i++) {
 			 shoots.get(i).render(g);
+		 }
+		 
+		 for(int i = 0; i < enemyShots.size(); i++) {
+			 enemyShots.get(i).render(g);
 		 }
 		 
 		EndingRoom ending = getEnding();
@@ -557,4 +579,4 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		
 	}
 
-} 
+} 

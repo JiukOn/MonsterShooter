@@ -1,113 +1,117 @@
 package com.jiukon.entity;
 
+import java.awt.Color;
 import java.awt.Graphics;
-import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
-import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
-import com.jiukon.world.World;
 
 public class Enemy7 extends Ghost {
 
-	private double speed = 0.5;
+	private static final int SIGHT = 100;
+	private static final int SHOCK_START = 34;
+	private static final int SHOCK_RADIUS = 34;
+	private static final int SHOCK_DAMAGE = 7;
+	private static final int CHARGE_TICKS = 40;
+	private static final int FLASH_TICKS = 14;
+	private static final int WAIT_TICKS = 120;
+	private static final int SWIM_TICKS = 48;
+	private static final Color OUTLINE = new Color(16, 38, 60);
+	private static final Color SHOCK = new Color(255, 236, 120);
 
-	private int maskx = 8 , masky = 8, maskw = 10, maskh = 10;
-	
-	
-	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
-	private BufferedImage[] Enemy7spr;
-	
-	private BufferedImage Enemy7Damagespr;
-	
+	private final int side = Game.rand.nextBoolean() ? 1 : -1;
+	private int swim = Game.rand.nextInt(SWIM_TICKS);
+	private int charge = 0;
+	private int flash = 0;
+	private int wait = 0;
+
 	public Enemy7(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite, 5);
-		 
-		Enemy7spr = new BufferedImage [2];
-		Enemy7spr [0] = Game.spritesheet.getSprite(0,544, 16 , 16);
-		Enemy7spr [1] = Game.spritesheet.getSprite(16,544, 16 , 16);
-		
-		Enemy7Damagespr = Game.spritesheet.getSprite(32,544, 16 , 16);
+		super(x, y, height, width, 5, 5, 3, 0, 544, 16, 544, 32, 544);
 	}
+
+	@Override
+	protected List<Enemy7> peers() {
+		return Game.enemies7;
+	}
+
+	@Override
 	public void tick() {
-
-		if(isCollidingwithPlayer() == false) {
-		if(canChase() && Game.rand.nextInt(100) < 72) {
-
-		if((int)x < Game.player.getX()  && World.isfree((int)(x+speed), this.getY()) && !isColliding((int)(x+speed), this.getY())) {
-			x += speed;
-		}else if((int)x > Game.player.getX()  && World.isfree((int)(x-speed), this.getY()) && !isColliding ((int)(x-speed), this.getY())) {
-			x -= speed;
+		if(flash > 0) {
+			flash--;
 		}
-		if((int)y < Game.player.getY() && World.isfree(this.getX(), (int)(y + speed)) && !isColliding (this.getX(), (int)(y + speed))) {
-			y += speed;
-		}else if((int)y > Game.player.getY() && World.isfree(this.getX(), (int)(y - speed)) && !isColliding(this.getX(), (int)(y - speed))) {
-			y -= speed;
-		 }
-		}
-		
-			frames++;
-			if(frames == maxFrames) {
-				frames = 0;
-				index++;
-				if(index> maxIndex) 
-					index = 0;	
-				}
-		}else {
-			if(Game.rand.nextInt(100) < 18) {
-				     Sound.HurtSound.play();
-				Game.player.life -= 2;
-			Player.isDamage = true;
+		super.tick();
+	}
+
+	@Override
+	protected void act() {
+		if(charge > 0) {
+			charge--;
+			if(charge == 0) {
+				shock();
 			}
-		}
-		
-		takeHits();
-		
-		if(life <= 0) {
-			DestroySelf();
-			UI.Points += 3 * Game.player.life;
 			return;
 		}
-		
+		if(wait > 0) {
+			wait--;
+		}
+		if(!seesPlayer(SIGHT)) {
+			chase(0.5, 72);
+			return;
+		}
+		if(wait == 0 && playerDistance() < SHOCK_START) {
+			charge = CHARGE_TICKS;
+			return;
+		}
+		swim = (swim + 1) % SWIM_TICKS;
+		double impulse = Math.max(0.1, 1.1 - swim * 0.04);
+		stepAngle(playerAngle() + side * (wait > 0 ? 1.4 : 0.7), impulse);
 	}
 
-	public void DestroySelf() {
-
-		Game.enemies7.remove(this);
-		Game.entities.remove(this);
+	private void shock() {
+		flash = FLASH_TICKS;
+		wait = WAIT_TICKS;
+		if(seesPlayer(SHOCK_RADIUS)) {
+			Game.player.hurt(SHOCK_DAMAGE);
+			recoil(recoilDistance());
+		}
 	}
 
-	public boolean isCollidingwithPlayer () {
-		Rectangle enemy7Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
-		Rectangle player = new Rectangle(Game.player.getX(), Game.player.getY(),16,16);
-
-		return enemy7Current.intersects(player);
+	@Override
+	protected void interrupt() {
+		if(charge > 0) {
+			charge = 0;
+			wait = WAIT_TICKS;
+		}
 	}
 
-	public boolean isColliding(int xnext, int ynext) {
-		Rectangle enemy7Current = new Rectangle(xnext + maskx, ynext + masky, maskw, maskh);
-		for(int i = 0; i< Game.enemies7.size(); i++) {
-			Enemy7 e  = Game.enemies7.get(i);
-			if (e == this) 
-				continue;
-			Rectangle enemy7Target = new Rectangle(e.getX() + maskx,e.getY() + masky, maskw, maskh);
-			if(enemy7Current.intersects(enemy7Target)) {
-				return true;
+	@Override
+	public void render(Graphics g) {
+		int cx = (int) centerX() - Camera.x;
+		int cy = (int) centerY() - Camera.y;
+		if(charge > 0) {
+			int radius = SHOCK_RADIUS * (CHARGE_TICKS - charge) / CHARGE_TICKS;
+			renderRing(g, cx, cy, SHOCK_RADIUS, 20, 0);
+			renderRing(g, cx, cy, radius, 12, 0);
+		}
+		super.render(g);
+		if(flash > 0) {
+			renderRing(g, cx, cy, SHOCK_RADIUS - flash, 40, 3);
+			renderRing(g, cx, cy, SHOCK_RADIUS * 2 / 3, 26, 3);
+		}
+	}
+
+	private void renderRing(Graphics g, int cx, int cy, int radius, int dots, int zigzag) {
+		for(int layer = 0; layer < 2; layer++) {
+			g.setColor(layer == 0 ? OUTLINE : flash / 3 % 2 == 1 ? Color.WHITE : SHOCK);
+			for(int i = 0; i < dots; i++) {
+				double turn = Math.PI * 2 * i / dots;
+				int reach = radius + (i % 2 == 0 ? zigzag : -zigzag);
+				int dotX = cx + (int) Math.round(Math.cos(turn) * reach);
+				int dotY = cy + (int) Math.round(Math.sin(turn) * reach);
+				g.fillRect(dotX - 2 + layer, dotY - 2 + layer, layer == 0 ? 4 : 2, layer == 0 ? 4 : 2);
 			}
 		}
-		return false;
-		
 	}
-		public void render(Graphics g) {
-			if(!isDamage) {
-			g.drawImage(Enemy7spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}else {
-				g.drawImage(Enemy7Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}
-			renderEffects(g);
-
-		}
-
-	}
+}

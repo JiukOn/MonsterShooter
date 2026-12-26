@@ -1,143 +1,132 @@
 package com.jiukon.entity;
 
-import java.awt.Graphics;
-import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
+import java.util.List;
 
-import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
-import com.jiukon.main.Sound;
-import com.jiukon.world.Camera;
+import com.jiukon.main.Lap;
 import com.jiukon.world.World;
 
 public class Enemy3 extends Ghost {
 
 	public static final int SIZE = 48;
-	
-	private double speed = 0.3;
+	private static final int MAX_LIFE = 140;
+	private static final double SPEED = 0.36;
+	private static final double FURY_SPEED = 0.44;
+	private static final int TILES = SIZE / World.TILES_SIZE;
+	private static final int PATH_TICKS = 15;
+	private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-	private int maskx = 4 , masky = 8, maskw = 40, maskh = 35;
-	
-	//public static int Dano = 5;
-	
-	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
-	private BufferedImage[] Enemy3spr;
-	
-	private BufferedImage Enemy3Damagespr;
-	
+	private int pathTicks = 0;
+	private boolean direct = true;
+	private int goalX, goalY;
+
 	public Enemy3(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite, 140);
-		 
-		Enemy3spr = new BufferedImage [2];
-		Enemy3spr [0] = Game.spritesheet.getSprite(0, 240, SIZE, SIZE);
-		Enemy3spr [1] = Game.spritesheet.getSprite(0, 288, SIZE, SIZE);
-		
-		Enemy3Damagespr = Game.spritesheet.getSprite(0, 336, SIZE, SIZE);
-		
+		super(x, y, height, width, MAX_LIFE, 14, 5, 0, 240, 0, 288, 0, 336);
+		maskx = 4;
+		masky = 8;
+		maskw = 40;
+		maskh = 35;
 		setMask(1, 3, 46, 42);
 	}
-	public void tick() {
-		
-		/*
-	variaveis do bloco de colisão
-	maskx = 5 ;
-	masky = 5;
-	maskw =8;
-	maskh = 8;
-		*/
-		
-		if(isCollidingwithPlayer() == false) {
-		if(canChase() && Game.rand.nextInt(100) < 90) {
-			
-		
-		int targetX = Game.player.getX() + (Game.player.getWidth() - SIZE) / 2;
-		int targetY = Game.player.getY() + (Game.player.getHeight() - SIZE) / 2;
-		
-		if((int)x < targetX && canMove((int)(x+speed), this.getY())) {
-			x += speed;
-		}else if((int)x > targetX && canMove((int)(x-speed), this.getY())) {
-			x -= speed;
-		}
-		if((int)y < targetY && canMove(this.getX(), (int)(y + speed))) {
-			y += speed;
-		}else if((int)y > targetY && canMove(this.getX(), (int)(y - speed))) {
-			y -= speed;
-		 }
-		}
-		
-			frames++;
-			if(frames == maxFrames) {
-				frames = 0;
-				index++;
-				if(index> maxIndex) 
-					index = 0;	
-				}
-		}else {
-			if(Game.rand.nextInt(100) < 18) {
-				     Sound.HurtSound.play();
-				Game.player.life -= 5;
-			Player.isDamage = true;
-			}
-		}
-		
-		takeHits();
-		
-		if(life <= 0) {
-			DestroySelf();
-			UI.Points += 5 * Game.player.life;
-			return;
-		}
-		
+
+	@Override
+	protected List<Enemy3> peers() {
+		return Game.enemies3;
 	}
 
-	public void DestroySelf() {
+	@Override
+	protected void act() {
+		double speed = life <= MAX_LIFE / 2 ? FURY_SPEED : SPEED;
+		if(pathTicks == 0) {
+			pathTicks = PATH_TICKS;
+			direct = hasStraightPath();
+			if(!direct) {
+				findPath();
+			}
+		}
+		pathTicks--;
+		if(direct) {
+			stepAngle(playerAngle(), speed);
+		}else {
+			walkTo(goalX, goalY, Lap.speed(speed));
+		}
+	}
 
-		Game.enemies3.remove(this);
-		Game.entities.remove(this);
+	private void walkTo(int targetX, int targetY, double speed) {
+		int cellX = (int) Math.round(x / World.TILES_SIZE) * World.TILES_SIZE;
+		int cellY = (int) Math.round(y / World.TILES_SIZE) * World.TILES_SIZE;
+		if(targetX != cellX && y != cellY) {
+			y = approach(y, cellY, speed);
+		}else if(targetX != cellX || targetY == cellY && x != cellX) {
+			x = approach(x, targetX, speed);
+		}else if(x != cellX) {
+			x = approach(x, cellX, speed);
+		}else {
+			y = approach(y, targetY, speed);
+		}
+	}
+
+	private static double approach(double from, double to, double speed) {
+		return Math.abs(to - from) <= speed ? to : from + Math.signum(to - from) * speed;
+	}
+
+	private boolean hasStraightPath() {
+		double angle = playerAngle();
+		double distance = playerDistance() - SIZE / 2;
+		for(double step = 0; step < distance; step += 4) {
+			if(!canMove((int) (x + Math.cos(angle) * step), (int) (y + Math.sin(angle) * step))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private void findPath() {
+		int start = (int) Math.round(x / World.TILES_SIZE) + (int) Math.round(y / World.TILES_SIZE) * World.WIDTH;
+		int[] from = new int[World.WIDTH * World.HEIGHT];
+		int[] queue = new int[from.length];
+		Arrays.fill(from, -1);
+		from[start] = start;
+		queue[0] = start;
+		int size = 1;
+		int best = start;
+		double bestDistance = Double.MAX_VALUE;
+		for(int i = 0; i < size; i++) {
+			int cellX = queue[i] % World.WIDTH;
+			int cellY = queue[i] / World.WIDTH;
+			double distance = Math.hypot(cellX * World.TILES_SIZE + SIZE / 2 - Game.player.x - 8, cellY * World.TILES_SIZE + SIZE / 2 - Game.player.y - 8);
+			if(distance < bestDistance) {
+				bestDistance = distance;
+				best = queue[i];
+			}
+			for(int[] side : SIDES) {
+				int nextX = cellX + side[0];
+				int nextY = cellY + side[1];
+				if(nextX < 0 || nextY < 0 || nextX > World.WIDTH - TILES || nextY > World.HEIGHT - TILES) {
+					continue;
+				}
+				int next = nextX + nextY * World.WIDTH;
+				if(from[next] < 0 && World.isfree(nextX * World.TILES_SIZE, nextY * World.TILES_SIZE, SIZE, SIZE)) {
+					from[next] = queue[i];
+					queue[size++] = next;
+				}
+			}
+		}
+		while(from[best] != start) {
+			best = from[best];
+		}
+		goalX = best % World.WIDTH * World.TILES_SIZE;
+		goalY = best / World.WIDTH * World.TILES_SIZE;
 	}
 
 	@Override
 	public void push(double dx, double dy, int distance) {
 	}
 
-	public boolean isCollidingwithPlayer () {
-		Rectangle enemy3Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
-		Rectangle player = new Rectangle(Game.player.getX(), Game.player.getY(),16,16);
-
-		return enemy3Current.intersects(player);
-	}
-
+	@Override
 	protected boolean canMove(int xnext, int ynext) {
 		return World.isfree(xnext, ynext + 3, SIZE, 42) && !isColliding(xnext, ynext);
 	}
-
-	public boolean isColliding(int xnext, int ynext) {
-		Rectangle enemy3Current = new Rectangle(xnext + maskx, ynext + masky, maskw, maskh);
-		for(int i = 0; i< Game.enemies3.size(); i++) {
-			Enemy3 e  = Game.enemies3.get(i);
-			if (e == this) 
-				continue;
-			Rectangle enemy3Target = new Rectangle(e.getX() + maskx,e.getY() + masky, maskw, maskh);
-			if(enemy3Current.intersects(enemy3Target)) {
-				return true;
-			}
-		}
-		return false;
-		
-	}
-		public void render(Graphics g) {
-			if(!isDamage) {
-			g.drawImage(Enemy3spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}else {
-				g.drawImage(Enemy3Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}
-			renderEffects(g);
-			
-			//vizualizar bloco de colisão
-			/* g.setColor(Color.CYAN);
-			g.fillRect(this.getX() + maskx - Camera.x , this.getY() + masky  - Camera.y , maskw, maskh );*/
-		}
-
-		
-	}
-
+}

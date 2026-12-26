@@ -17,7 +17,9 @@ import com.jiukon.entity.Enemy4;
 import com.jiukon.entity.Enemy5;
 import com.jiukon.entity.Enemy6;
 import com.jiukon.entity.Enemy7;
+import com.jiukon.entity.EnemyShot;
 import com.jiukon.entity.Entity;
+import com.jiukon.entity.Fire;
 import com.jiukon.entity.Gun;
 import com.jiukon.entity.Inventory;
 import com.jiukon.entity.Life;
@@ -238,6 +240,8 @@ public class World {
 		Game.enemies6= new ArrayList<Enemy6>();
 		Game.enemies7= new ArrayList<Enemy7>();
 		Game.shoots = new ArrayList<BShoot>();
+		Game.enemyShots = new ArrayList<EnemyShot>();
+		Game.fires = new ArrayList<Fire>();
 		Game.spritesheet = new Spritesheet("/SpriteSheet.png");
 		Player oldPlayer = Game.player;
 		Game.player= new Player (0,0,16,16,Game.spritesheet.getSprite(0,16,16,16));
@@ -261,4 +265,4 @@ public class World {
      	return;
 	}
 	
-}
+}

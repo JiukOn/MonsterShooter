@@ -1,113 +1,91 @@
 package com.jiukon.entity;
 
+import java.awt.Color;
 import java.awt.Graphics;
-import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
-import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
-import com.jiukon.world.World;
 
 public class Enemy6 extends Ghost {
 
-	private double speed = 0.5;
+	private static final int SIGHT = 90;
+	private static final int NEAR = 44;
+	private static final int FAR = 72;
+	private static final int CAST_TICKS = 28;
+	private static final int WAIT_TICKS = 200;
+	private static final Color OUTLINE = new Color(65, 45, 27);
+	private static final Color GEM = new Color(60, 190, 175);
 
-	private int maskx = 8 , masky = 8, maskw = 10, maskh = 10;
-	
-	
-	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
-	private BufferedImage[] Enemy6spr;
-	
-	private BufferedImage Enemy6Damagespr;
-	
+	private int cast = 0;
+	private int wait = 60 + Game.rand.nextInt(WAIT_TICKS);
+
 	public Enemy6(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite, 3);
-		 
-		Enemy6spr = new BufferedImage [2];
-		Enemy6spr [0] = Game.spritesheet.getSprite(0,464, 16 , 16);
-		Enemy6spr [1] = Game.spritesheet.getSprite(16,464, 16 , 16);
-		
-		Enemy6Damagespr = Game.spritesheet.getSprite(32,464, 16 , 16);
+		super(x, y, height, width, 3, 2, 2, 0, 464, 16, 464, 32, 464);
 	}
-	public void tick() {
 
-		if(isCollidingwithPlayer() == false) {
-		if(canChase() && Game.rand.nextInt(100) < 72) {
+	@Override
+	protected List<Enemy6> peers() {
+		return Game.enemies6;
+	}
 
-		if((int)x < Game.player.getX()  && World.isfree((int)(x+speed), this.getY()) && !isColliding((int)(x+speed), this.getY())) {
-			x += speed;
-		}else if((int)x > Game.player.getX()  && World.isfree((int)(x-speed), this.getY()) && !isColliding ((int)(x-speed), this.getY())) {
-			x -= speed;
+	@Override
+	protected void act() {
+		if(wait > 0) {
+			wait--;
 		}
-		if((int)y < Game.player.getY() && World.isfree(this.getX(), (int)(y + speed)) && !isColliding (this.getX(), (int)(y + speed))) {
-			y += speed;
-		}else if((int)y > Game.player.getY() && World.isfree(this.getX(), (int)(y - speed)) && !isColliding(this.getX(), (int)(y - speed))) {
-			y -= speed;
-		 }
-		}
-		
-			frames++;
-			if(frames == maxFrames) {
-				frames = 0;
-				index++;
-				if(index> maxIndex) 
-					index = 0;	
-				}
-		}else {
-			if(Game.rand.nextInt(100) < 18) {
-				     Sound.HurtSound.play();
-				Game.player.life -= 2;
-			Player.isDamage = true;
+		if(cast > 0) {
+			cast--;
+			if(cast == 0) {
+				Game.enemyShots.add(new EnemyShot(centerX(), centerY(), playerAngle()));
+				wait = WAIT_TICKS;
 			}
-		}
-		
-		takeHits();
-		
-		if(life <= 0) {
-			DestroySelf();
-			UI.Points += 2 * Game.player.life;
 			return;
 		}
-		
+		if(!seesPlayer(SIGHT)) {
+			chase(0.5, 72);
+			return;
+		}
+		if(wait == 0 && isMyTurn()) {
+			cast = CAST_TICKS;
+			return;
+		}
+		double distance = playerDistance();
+		if(distance < NEAR) {
+			stepAngle(playerAngle() + Math.PI, 0.3);
+		}else if(distance > FAR) {
+			chase(0.5, 72);
+		}
 	}
 
-	public void DestroySelf() {
-
-		Game.enemies6.remove(this);
-		Game.entities.remove(this);
-	}
-
-	public boolean isCollidingwithPlayer () {
-		Rectangle enemy6Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
-		Rectangle player = new Rectangle(Game.player.getX(), Game.player.getY(),16,16);
-
-		return enemy6Current.intersects(player);
-	}
-
-	public boolean isColliding(int xnext, int ynext) {
-		Rectangle enemy6Current = new Rectangle(xnext + maskx, ynext + masky, maskw, maskh);
-		for(int i = 0; i< Game.enemies6.size(); i++) {
-			Enemy6 e  = Game.enemies6.get(i);
-			if (e == this) 
-				continue;
-			Rectangle enemy6Target = new Rectangle(e.getX() + maskx,e.getY() + masky, maskw, maskh);
-			if(enemy6Current.intersects(enemy6Target)) {
-				return true;
+	private boolean isMyTurn() {
+		for(Enemy6 other : peers()) {
+			if(other.cast > 0) {
+				return false;
 			}
 		}
-		return false;
-		
+		return Game.enemyShots.isEmpty();
 	}
-		public void render(Graphics g) {
-			if(!isDamage) {
-			g.drawImage(Enemy6spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}else {
-				g.drawImage(Enemy6Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}
-			renderEffects(g);
-			
-		}
 
+	@Override
+	protected void interrupt() {
+		if(cast > 0) {
+			cast = 0;
+			wait = WAIT_TICKS;
+		}
 	}
+
+	@Override
+	public void render(Graphics g) {
+		super.render(g);
+		if(cast > 0) {
+			int size = 4 + (CAST_TICKS - cast) / 5;
+			int cx = this.getX() + 8 - Camera.x;
+			int cy = this.getY() + 1 - Camera.y;
+			BShoot.ball(g, cx, cy, size + 2, OUTLINE);
+			BShoot.ball(g, cx, cy, size, GEM);
+			BShoot.ball(g, cx, cy, size - 3, Color.WHITE);
+		}
+	}
+}

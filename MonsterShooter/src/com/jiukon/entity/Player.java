@@ -5,7 +5,9 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 import com.jiukon.main.Game;
+import com.jiukon.main.Lap;
 import com.jiukon.main.Menu;
+import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
 import com.jiukon.world.Theme;
 import com.jiukon.world.World;
@@ -39,6 +41,7 @@ public class Player extends Entity {
 	private static final int PACK_RETURN_TICKS = 480;
 	private static final double WAVE_SPREAD = 0.35;
 	private static final int CLAW_GAP = 4;
+	private static final int BURN_WAIT = 45;
 	
 	private final int[] clips = new int[Gun.values().length];
 	private Gun reloading;
@@ -46,6 +49,7 @@ public class Player extends Entity {
 	private int cooldown = 0;
 	private int packX = -1, packY = -1;
 	private int emptyTicks = 0;
+	private int burnWait = 0;
 	
 	public boolean Shoot = false, MouseShoot = false;
 	public boolean shootHeld = false, mouseHeld = false;
@@ -104,6 +108,10 @@ public void tick() {
 		}
 	}	
 	
+	if(burnWait > 0) {
+		burnWait--;
+	}
+	
 	if(isDamage) {
 		this.Damageframes ++;
 		if(Damageframes == 8) {
@@ -139,6 +147,27 @@ public void tick() {
 	}
 updateCamera();
 
+}
+
+public void hurt(int damage) {
+	Sound.HurtSound.play();
+	life -= Lap.damage(damage);
+	isDamage = true;
+}
+
+public void burn(int damage) {
+	if(burnWait == 0) {
+		burnWait = BURN_WAIT;
+		hurt(damage);
+	}
+}
+
+public int moveX() {
+	return right ? 1 : left ? -1 : 0;
+}
+
+public int moveY() {
+	return up ? -1 : down ? 1 : 0;
 }
 
 private void fire(int px, int py, double dx, double dy) {

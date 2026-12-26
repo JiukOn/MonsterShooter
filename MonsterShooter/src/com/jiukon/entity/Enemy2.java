@@ -1,130 +1,121 @@
 package com.jiukon.entity;
 
+import java.awt.Color;
 import java.awt.Graphics;
-import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
-import com.jiukon.main.Sound;
 import com.jiukon.world.Camera;
-import com.jiukon.world.World;
 
 public class Enemy2 extends Ghost {
 
-	private double speed = 0.5;
+	private static final int DASH_DAMAGE = 5;
+	private static final int SIGHT = 85;
+	private static final int WINDUP_TICKS = 34;
+	private static final int AIM_LOCK = 10;
+	private static final int DASH_TICKS = 38;
+	private static final double DASH_SPEED = 2.2;
+	private static final int DIZZY_TICKS = 45;
+	private static final int WAIT_TICKS = 140;
+	private static final Color OUTLINE = new Color(35, 20, 82);
+	private static final Color GLOW = new Color(255, 170, 255);
 
-	private int maskx = 8 , masky = 8, maskw = 10, maskh = 10;
-	
-	//public static int Dano = 1;
-	
-	private int frames = 0,maxFrames = 10, index = 0,maxIndex = 1;
-	private BufferedImage[] Enemy2spr;
-	
-	private BufferedImage Enemy2Damagespr;
-	
+	private int windup = 0;
+	private int dash = 0;
+	private int wait = 40 + Game.rand.nextInt(WAIT_TICKS);
+	private double angle;
+
 	public Enemy2(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, sprite, 4);
-		 
-		Enemy2spr = new BufferedImage [2];
-		Enemy2spr [0] = Game.spritesheet.getSprite(32,112, 16 , 16);
-		Enemy2spr [1] = Game.spritesheet.getSprite(48,112, 16 , 16);
-		
-		Enemy2Damagespr = Game.spritesheet.getSprite(0,128, 16 , 16);
+		super(x, y, height, width, 4, 3, 2, 32, 112, 48, 112, 0, 128);
 	}
-	public void tick() {
-		
-		/*
-	variaveis do bloco de colisão
-	maskx = 5 ;
-	masky = 5;
-	maskw =8;
-	maskh = 8;
-		*/
-		
-		if(isCollidingwithPlayer() == false) {
-		if(canChase() && Game.rand.nextInt(100) < 72) {
-			
-		
-		if((int)x < Game.player.getX()  && World.isfree((int)(x+speed), this.getY()) && !isColliding((int)(x+speed), this.getY())) {
-			x += speed;
-		}else if((int)x > Game.player.getX()  && World.isfree((int)(x-speed), this.getY()) && !isColliding ((int)(x-speed), this.getY())) {
-			x -= speed;
-		}
-		if((int)y < Game.player.getY() && World.isfree(this.getX(), (int)(y + speed)) && !isColliding (this.getX(), (int)(y + speed))) {
-			y += speed;
-		}else if((int)y > Game.player.getY() && World.isfree(this.getX(), (int)(y - speed)) && !isColliding(this.getX(), (int)(y - speed))) {
-			y -= speed;
-		 }
-		}
-		
-			frames++;
-			if(frames == maxFrames) {
-				frames = 0;
-				index++;
-				if(index> maxIndex) 
-					index = 0;	
-				}
+
+	@Override
+	protected List<Enemy2> peers() {
+		return Game.enemies2;
+	}
+
+	@Override
+	protected void act() {
+		if(dash > 0) {
+			dash--;
+			if(!stepAngle(angle, DASH_SPEED) || dash == 0) {
+				interrupt();
+			}
+		}else if(windup > 0) {
+			windup--;
+			if(windup >= AIM_LOCK) {
+				angle = playerAngle();
+			}
+			if(windup == 0) {
+				dash = DASH_TICKS;
+			}
+		}else if(wait > WAIT_TICKS) {
+			wait--;
 		}else {
-			if(Game.rand.nextInt(100) < 18) {
-				     Sound.HurtSound.play();
-				Game.player.life -= 2;
-			Player.isDamage = true;
+			if(wait > 0) {
+				wait--;
+			}else if(isMyTurn() && seesPlayer(SIGHT)) {
+				windup = WINDUP_TICKS;
+				return;
+			}
+			chase(0.5, 72);
+		}
+	}
+
+	private boolean isMyTurn() {
+		for(Enemy2 other : peers()) {
+			if(other.dash > 0 || other.windup > 0) {
+				return false;
 			}
 		}
-		
-		takeHits();
-		
-		if(life <= 0) {
-			DestroySelf();
-			UI.Points += 2 * Game.player.life;
-			return;
+		return true;
+	}
+
+	@Override
+	protected int strikeDamage() {
+		return dash > 0 ? DASH_DAMAGE : super.strikeDamage();
+	}
+
+	@Override
+	protected void interrupt() {
+		if(dash > 0 || windup > 0) {
+			dash = 0;
+			windup = 0;
+			wait = WAIT_TICKS + DIZZY_TICKS;
 		}
-		
 	}
 
-	public void DestroySelf() {
-
-		Game.enemies2.remove(this);
-		Game.entities.remove(this);
-	}
-
-	public boolean isCollidingwithPlayer () {
-		Rectangle enemy2Current = new Rectangle(this.getX() + maskx, this.getY() + masky, maskw, maskh);
-		Rectangle player = new Rectangle(Game.player.getX(), Game.player.getY(),16,16);
-
-		return enemy2Current.intersects(player);
-	}
-
-	public boolean isColliding(int xnext, int ynext) {
-		Rectangle enemy2Current = new Rectangle(xnext + maskx, ynext + masky, maskw, maskh);
-		for(int i = 0; i< Game.enemies2.size(); i++) {
-			Enemy2 e  = Game.enemies2.get(i);
-			if (e == this) 
-				continue;
-			Rectangle enemy2Target = new Rectangle(e.getX() + maskx,e.getY() + masky, maskw, maskh);
-			if(enemy2Current.intersects(enemy2Target)) {
-				return true;
+	@Override
+	public void render(Graphics g) {
+		int left = this.getX() - Camera.x;
+		int top = this.getY() - Camera.y;
+		if(dash > 0) {
+			for(int i = 3; i >= 1; i--) {
+				int trailX = (int) (left + 8 - Math.cos(angle) * i * 8);
+				int trailY = (int) (top + 10 - Math.sin(angle) * i * 8);
+				BShoot.ball(g, trailX, trailY, 9 - i * 2, OUTLINE);
+				BShoot.ball(g, trailX, trailY, 7 - i * 2, GLOW);
 			}
 		}
-		return false;
-		
-	}
-		public void render(Graphics g) {
-			if(!isDamage) {
-			g.drawImage(Enemy2spr[index],this.getX() - Camera.x ,this.getY() - Camera.y, null);
-			}else {
-				g.drawImage(Enemy2Damagespr,this.getX() - Camera.x ,this.getY() - Camera.y, null);
+		super.render(g);
+		if(windup > 0) {
+			int size = 3 + (WINDUP_TICKS - windup) / 6;
+			int shake = windup / 3 % 2;
+			g.setColor(OUTLINE);
+			g.fillRect(left + 7 - size + shake, top + 1, size * 2 + 1, 3);
+			g.fillRect(left + 6 + shake, top + 2 - size, 3, size * 2 + 1);
+			g.setColor(windup / 4 % 2 == 0 ? Color.WHITE : GLOW);
+			g.fillRect(left + 8 - size + shake, top + 2, size * 2 - 1, 1);
+			g.fillRect(left + 7 + shake, top + 3 - size, 1, size * 2 - 1);
+		}else if(wait > WAIT_TICKS) {
+			for(int i = 0; i < 3; i++) {
+				double turn = wait * 0.15 + i * Math.PI * 2 / 3;
+				int starX = left + 8 + (int) Math.round(Math.cos(turn) * 7);
+				int starY = top - 2 + (int) Math.round(Math.sin(turn) * 2);
+				BShoot.ball(g, starX, starY, 4, OUTLINE);
+				BShoot.ball(g, starX, starY, 2, Color.WHITE);
 			}
-			renderEffects(g);
-			
-			//vizualizar bloco de colisão
-			/* g.setColor(Color.CYAN);
-			g.fillRect(this.getX() + maskx - Camera.x , this.getY() + masky  - Camera.y , maskw, maskh );*/
 		}
-
-		
 	}
-
-	
-
+}

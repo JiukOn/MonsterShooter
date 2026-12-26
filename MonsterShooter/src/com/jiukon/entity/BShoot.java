@@ -207,7 +207,7 @@ public class BShoot extends Entity{
 		}
 	}
 
-	private static void ball(Graphics g, int cx, int cy, int size, Color color) {
+	static void ball(Graphics g, int cx, int cy, int size, Color color) {
 		if(size < 1) {
 			return;
 		}
