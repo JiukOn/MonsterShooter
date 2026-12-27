@@ -91,7 +91,7 @@ public class Enemy3 extends Ghost {
 			if(attack instanceof BearBite) {
 				biteWait = BITE_WAIT_TICKS;
 			}else {
-				wait = (int) ((isFurious() ? FURY_WAIT_TICKS : WAIT_TICKS) / Lap.speed(1));
+				wait = Lap.rest(isFurious() ? FURY_WAIT_TICKS : WAIT_TICKS);
 			}
 			attack = null;
 			pathTicks = 0;

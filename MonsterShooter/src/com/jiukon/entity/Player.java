@@ -23,6 +23,7 @@ public class Player extends Entity {
 	private int lastX, lastY;
 	private int tapX, tapY;
 	public double speed = 0.6;
+	public boolean running = false;
 	
 	public double life = 100, maxlife = 100;
 	public  int ammo = 0, maxammo = 60;
@@ -48,6 +49,7 @@ public class Player extends Entity {
 	private static final int BURN_WAIT = 45;
 	private static final int CORNER_REACH = 5;
 	private static final double STICK_AXIS = 0.38;
+	private static final double RUN_BOOST = 1.45;
 	
 	private final int[] clips = new int[Gun.values().length];
 	private Gun reloading;
@@ -181,6 +183,7 @@ public void takeControls(Player old) {
 	stickY = old.stickY;
 	lastX = old.lastX;
 	lastY = old.lastY;
+	running = old.running;
 	shootHeld = old.shootHeld;
 	mouseHeld = old.mouseHeld;
 	mx = old.mx;
@@ -188,15 +191,16 @@ public void takeControls(Player old) {
 }
 
 private void walk() {
+	double pace = running ? speed * RUN_BOOST : speed;
 	double stepX = 0;
 	double stepY = 0;
 	if(stickX != 0 || stickY != 0) {
-		double scale = speed * Math.hypot(stickX, stickY) / Math.max(Math.abs(stickX), Math.abs(stickY));
+		double scale = pace * Math.hypot(stickX, stickY) / Math.max(Math.abs(stickX), Math.abs(stickY));
 		stepX = stickX * scale;
 		stepY = stickY * scale;
 	}else {
-		stepX = (moveX() != 0 ? moveX() : tapX) * speed;
-		stepY = (moveY() != 0 ? moveY() : tapY) * speed;
+		stepX = (moveX() != 0 ? moveX() : tapX) * pace;
+		stepY = (moveY() != 0 ? moveY() : tapY) * pace;
 	}
 	tapX = 0;
 	tapY = 0;

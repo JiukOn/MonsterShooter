@@ -74,6 +74,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     private static final int HINT_STEP = 34;
     private static final String[][] HINT = {
     	{"WASD / Arrows","Move and grab a weapon"},
+    	{"Shift","Run"},
     	{"Hold click","Shoot"},
     	{"R","Reload"},
     	{"Q / E","Switch weapon"}
@@ -554,6 +555,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		player.left = isDown(KeyEvent.VK_LEFT, KeyEvent.VK_A);
 		player.up = isDown(KeyEvent.VK_UP, KeyEvent.VK_W);
 		player.down = isDown(KeyEvent.VK_DOWN, KeyEvent.VK_S);
+		player.running = pressed.contains(KeyEvent.VK_SHIFT);
 	}
 	
 	private void pressDirection(int key) {

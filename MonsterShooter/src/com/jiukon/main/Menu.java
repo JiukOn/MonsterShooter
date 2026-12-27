@@ -96,6 +96,7 @@ public class Menu {
 	private static final String SOUND_FILE = "sound.txt";
 	private static final String[][] CONTROL_KEYS = {
 		{"WASD / Arrows","Move"},
+		{"Shift","Run"},
 		{"Mouse click or hold","Aim and shoot"},
 		{"X / F","Shoot forward"},
 		{"R","Reload"},
@@ -327,7 +328,7 @@ public class Menu {
 	 case CONTROLS_LIST:
 		 drawTitle(g, "Controls", 140, 60f);
 		 g.setFont(Game.textFont.deriveFont(34f));
-		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, 208, 46);
+		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, 200, 42);
 		 break;
 	 case SOUND_LIST:
 		 drawTitle(g, "Sound", 170, 76f);

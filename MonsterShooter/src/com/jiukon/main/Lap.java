@@ -3,6 +3,7 @@ package com.jiukon.main;
 public class Lap {
 	
 	private static final int GROWTH_PERCENT = 5;
+	private static final double ENEMY_PACE = 1.1;
 	
 	public static int bossGoal() {
 		return Game.BOSS_MIN_POINTS * (Game.bossWins + 1);
@@ -15,7 +16,11 @@ public class Lap {
 	}
 	
 	public static double speed(double base) {
-		return base * growth();
+		return base * ENEMY_PACE * growth();
+	}
+	
+	public static int rest(int ticks) {
+		return (int) (ticks / growth());
 	}
 	
 	public static double damage(double base) {
