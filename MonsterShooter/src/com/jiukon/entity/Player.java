@@ -350,7 +350,7 @@ private void bash() {
 }
 
 private void addShot(Gun gun, double x, double y, double dx, double dy) {
-	Game.shoots.add(new BShoot(x, y, gun, dx, dy, inventory.getDamage()));
+	Game.shoots.add(new BShoot(x, y, gun, dx, dy, inventory.getLevel(gun), inventory.getDamage()));
 }
 
 private void tickReload() {

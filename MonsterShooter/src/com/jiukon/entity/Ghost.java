@@ -41,6 +41,7 @@ public abstract class Ghost extends Entity {
 	private int damageTicks = 0;
 	private int burnTicks = 0;
 	private int slowTicks = 0;
+	private int slowLevel = 0;
 	private int pushTicks = 0;
 	private double pushX, pushY;
 
@@ -68,7 +69,7 @@ public abstract class Ghost extends Entity {
 			strike();
 		}
 		if(!touching || isAttacking()) {
-			if(pushTicks == 0 && (slowTicks % 3 == 0 || isAttacking())) {
+			if(pushTicks == 0 && (!isHeldBySlime() || isAttacking())) {
 				act();
 			}
 			animate();
@@ -251,8 +252,16 @@ public abstract class Ghost extends Entity {
 		burnTicks = Math.max(burnTicks, times * BURN_INTERVAL);
 	}
 
-	public void slow(int ticks) {
+	public void slow(int ticks, int level) {
 		slowTicks = ticks;
+		slowLevel = level;
+	}
+
+	private boolean isHeldBySlime() {
+		if(slowLevel == 1) {
+			return slowTicks % 4 == 1;
+		}
+		return slowTicks % (slowLevel == 2 ? 2 : 3) != 0;
 	}
 
 	public void push(double dx, double dy, int distance) {

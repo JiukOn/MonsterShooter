@@ -14,30 +14,34 @@ import com.jiukon.world.World;
 
 public class BShoot extends Entity{
 
-	private static final int CHASE_DISTANCE = 100;
-	private static final double CHASE_TURN = 0.12;
-	private static final int PUSH_DISTANCE = 20;
-	private static final int FIRE_RADIUS = 30;
-	private static final int BURN_TIMES = 4;
+	private static final int[] BOUNCES = {1, 2, 3};
+	private static final int[] PUSH_DISTANCE = {10, 14, 20};
+	private static final int[] PIERCED = {2, 3, Integer.MAX_VALUE};
+	private static final int[] CHASE_DISTANCE = {60, 80, 100};
+	private static final double[] CHASE_TURN = {0.05, 0.08, 0.12};
+	private static final int[] FIRE_RADIUS = {22, 26, 30};
+	private static final int[] BURN_TIMES = {2, 3, 4};
 	private static final int SLOW_TICKS = 100;
 
 	public final Gun gun;
 	public final int damage;
 
+	private final int tier;
 	private double dx, dy;
 	private int ticks = 0;
 	private int bounces;
 	private final List<Ghost> alreadyHit = new ArrayList<Ghost>();
 
-	public BShoot(double x, double y, Gun gun, double dx, double dy, int damage) {
+	public BShoot(double x, double y, Gun gun, double dx, double dy, int level, int damage) {
 		super(0, 0, gun.shotSize, gun.shotSize, null);
 		this.x = x;
 		this.y = y;
 		this.gun = gun;
 		this.dx = dx;
 		this.dy = dy;
+		this.tier = level - 1;
 		this.damage = damage;
-		this.bounces = gun == Gun.PINK ? 3 : 0;
+		this.bounces = gun == Gun.PINK ? BOUNCES[tier] : 0;
 	}
 
 	public void tick() {
@@ -78,7 +82,7 @@ public class BShoot extends Entity{
 
 	private void chase() {
 		Ghost target = null;
-		double nearest = CHASE_DISTANCE;
+		double nearest = CHASE_DISTANCE[tier];
 		for(Entity entity : Game.entities) {
 			if(entity instanceof Ghost && !((Ghost) entity).isHidden()) {
 				double distance = Math.hypot(offsetX(entity), offsetY(entity));
@@ -94,7 +98,7 @@ public class BShoot extends Entity{
 		double angle = Math.atan2(dy, dx);
 		double turn = Math.atan2(offsetY(target), offsetX(target)) - angle;
 		turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-		angle += Math.max(-CHASE_TURN, Math.min(CHASE_TURN, turn));
+		angle += Math.max(-CHASE_TURN[tier], Math.min(CHASE_TURN[tier], turn));
 		dx = Math.cos(angle);
 		dy = Math.sin(angle);
 	}
@@ -123,25 +127,28 @@ public class BShoot extends Entity{
 	public void hit(Ghost ghost) {
 		if(gun == Gun.BLUE) {
 			alreadyHit.add(ghost);
+			if(alreadyHit.size() == PIERCED[tier]) {
+				Game.shoots.remove(this);
+			}
 			return;
 		}
 		if(gun == Gun.TRUMPET) {
-			ghost.push(dx, dy, PUSH_DISTANCE);
+			ghost.push(dx, dy, PUSH_DISTANCE[tier]);
 		}else if(gun == Gun.CANDLE) {
 			spreadFire(ghost);
 		}else if(gun == Gun.GREEN) {
-			ghost.slow(SLOW_TICKS);
+			ghost.slow(SLOW_TICKS, tier + 1);
 		}
 		Game.shoots.remove(this);
 	}
 
 	private void spreadFire(Ghost target) {
-		target.burn(BURN_TIMES);
+		target.burn(BURN_TIMES[tier]);
 		for(Entity entity : Game.entities) {
 			if(entity instanceof Ghost && !((Ghost) entity).isHidden()) {
 				double distance = Math.hypot(offsetX(entity), offsetY(entity));
-				if(distance <= FIRE_RADIUS && seesThrough(entity, distance)) {
-					((Ghost) entity).burn(BURN_TIMES);
+				if(distance <= FIRE_RADIUS[tier] && seesThrough(entity, distance)) {
+					((Ghost) entity).burn(BURN_TIMES[tier]);
 				}
 			}
 		}
