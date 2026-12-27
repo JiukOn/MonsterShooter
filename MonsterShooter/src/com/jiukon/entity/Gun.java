@@ -14,11 +14,11 @@ public enum Gun {
 			32, 96, 0, 96, 16, 96, 48, 96, 0, 112),
 	TRUMPET(0xFF2F9A94, "Pushing blast", Sfx.SHOT_TRUMPET, 2, new int[] {3, 4, 5}, new Clip(5, 22, 65), new Shot(5, 4, 60, 0xF0C860, 0xFFF3C8, 0x41301B),
 			48, 464, 0, 480, 16, 480, 32, 480, 48, 480),
-	BLUE(0xFFB8FF00, "Piercing claws", Sfx.SHOT_BLUE, 2, new int[] {5, 7, 8}, new Clip(6, 18, 65), new Shot(4, 6, 240, 0x8E8CF0, 0xF2F2FF, 0x231452),
+	BLUE(0xFFB8FF00, "Piercing claws", Sfx.SHOT_BLUE, 2, new int[] {7, 8, 15}, new Clip(5, 30, 90), new Shot(4, 6, 240, 0x8E8CF0, 0xF2F2FF, 0x231452),
 			16, 128, 32, 128, 48, 128, 0, 144, 16, 144),
 	FISH(0xFFFF6E8C, "Chasing bubbles", Sfx.SHOT_FISH, 2, new int[] {10, 13, 16}, new Clip(5, 24, 70), new Shot(6, 2, 200, 0xD8FAFF, 0x4FC4DC, 0x10263C),
 			48, 544, 0, 560, 16, 560, 32, 560, 48, 560),
-	CANDLE(0xFFFFD9A0, "Spreading fire", Sfx.SHOT_CANDLE, 2, new int[] {10, 11, 26}, new Clip(4, 30, 90), new Shot(5, 3.5, 150, 0xFF9A30, 0xFFF0A0, 0x5A1C14),
+	CANDLE(0xFFFFD9A0, "Spreading fire", Sfx.SHOT_CANDLE, 2, new int[] {5, 6, 7}, new Clip(4, 22, 70), new Shot(5, 3.5, 150, 0xFF9A30, 0xFFF0A0, 0x5A1C14),
 			48, 400, 0, 416, 16, 416, 32, 416, 48, 416),
 	GREEN(0xFFFFA900, "Slowing slime", Sfx.SHOT_GREEN, 1, new int[] {8, 10, 12}, new Clip(4, 24, 80), new Shot(7, 3.5, 170, 0x5CC878, 0xD4FFD0, 0x143C2C),
 			32, 176, 48, 176, 0, 192, 16, 192, 32, 192);

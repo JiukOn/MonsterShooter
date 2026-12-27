@@ -19,8 +19,8 @@ public class BShoot extends Entity{
 	private static final int[] PIERCED = {2, 3, Integer.MAX_VALUE};
 	private static final int[] CHASE_DISTANCE = {60, 80, 100};
 	private static final double[] CHASE_TURN = {0.05, 0.08, 0.12};
-	private static final int[] FIRE_RADIUS = {22, 26, 30};
-	private static final int[] BURN_TIMES = {2, 3, 4};
+	private static final int[] FIRE_RADIUS = {24, 30, 36};
+	private static final int[] BURN_TIMES = {3, 4, 5};
 	private static final int SLOW_TICKS = 100;
 
 	public final Gun gun;
