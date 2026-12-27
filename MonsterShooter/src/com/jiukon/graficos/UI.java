@@ -18,6 +18,8 @@ public class UI {
 	private static final Color BORDER = new Color(28, 8, 38);
 	private static final Color BACKGROUND = new Color(44, 0, 54);
 	private static final Color LIFE = new Color(144, 0, 255);
+	private static final Color STAMINA = new Color(64, 140, 255);
+	private static final Color STAMINA_TIRED = new Color(52, 74, 150);
 	private static final Color AMMO = new Color(184, 56, 128);
 	private static final Color AMMO_EMPTY = new Color(84, 40, 96);
 	private static final Color LOW_AMMO = new Color(255, 140, 150);
@@ -60,6 +62,7 @@ public class UI {
 		renderLife(g, 9, 6);
 		renderScore(g, 9, 18);
 		renderWeapon(g, 164, Game.Height - 30);
+		renderStamina(g, 9, Game.Height - 30);
 		renderInventory(g, 9, Game.Height - 24);
 	}
 
@@ -110,6 +113,14 @@ public class UI {
 			g.setColor(i < full ? AMMO : AMMO_EMPTY);
 			g.fillRect(x + 4 + i * 5, y + 17, 4, 4);
 		}
+	}
+
+	private void renderStamina(Graphics g, int x, int y) {
+		int width = SLOT_WIDTH * Gun.values().length;
+		g.setColor(BACKGROUND);
+		g.fillRect(x, y, width, 4);
+		g.setColor(Game.player.isTired() ? STAMINA_TIRED : STAMINA);
+		g.fillRect(x + 1, y + 1, (int) Math.ceil(Game.player.getStamina() * (width - 2)), 2);
 	}
 
 	private void renderInventory(Graphics g, int x, int y) {

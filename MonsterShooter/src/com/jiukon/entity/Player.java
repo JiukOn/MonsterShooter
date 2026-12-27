@@ -49,7 +49,11 @@ public class Player extends Entity {
 	private static final int BURN_WAIT = 45;
 	private static final int CORNER_REACH = 5;
 	private static final double STICK_AXIS = 0.38;
-	private static final double RUN_BOOST = 1.45;
+	private static final double RUN_BOOST = 2.1;
+	private static final double MAX_STAMINA = 180;
+	private static final double STAMINA_GAIN = 0.75;
+	private static final double TIRED_UNTIL = 0.3;
+	private static final int STAMINA_WAIT = 25;
 	private static final int BASH_REACH = 10;
 	private static final int BASH_PUSH = 24;
 	private static final int BASH_COOLDOWN = 50;
@@ -64,6 +68,9 @@ public class Player extends Entity {
 	private int emptyTicks = 0;
 	private int burnWait = 0;
 	private int bashTicks = 0;
+	private double stamina = MAX_STAMINA;
+	private int staminaWait = 0;
+	private boolean tired = false;
 	private boolean warnedNoAmmo = false;
 	
 	public boolean Shoot = false, MouseShoot = false;
@@ -91,12 +98,14 @@ public class Player extends Entity {
 	}
 public void tick() {
 	moved = false;
-	walk();
+	boolean sprinting = running && !tired;
+	walk(sprinting ? speed * RUN_BOOST : speed);
+	tickStamina(sprinting && moved);
 	
 	//animação do player
 	if(moved) {
-		frames++;
-		if(frames == maxFrames) {
+		frames += sprinting ? 2 : 1;
+		if(frames >= maxFrames) {
 			frames = 0;
 			index++;
 			if(index> maxIndex) 
@@ -200,8 +209,28 @@ public void takeControls(Player old) {
 	my = old.my;
 }
 
-private void walk() {
-	double pace = running ? speed * RUN_BOOST : speed;
+private void tickStamina(boolean spending) {
+	if(spending) {
+		stamina = Math.max(0, stamina - 1);
+		staminaWait = STAMINA_WAIT;
+		tired = stamina == 0;
+	}else if(staminaWait > 0) {
+		staminaWait--;
+	}else {
+		stamina = Math.min(MAX_STAMINA, stamina + STAMINA_GAIN);
+		tired = tired && getStamina() < TIRED_UNTIL;
+	}
+}
+
+public double getStamina() {
+	return stamina / MAX_STAMINA;
+}
+
+public boolean isTired() {
+	return tired;
+}
+
+private void walk(double pace) {
 	double stepX = 0;
 	double stepY = 0;
 	if(stickX != 0 || stickY != 0) {
@@ -215,6 +244,13 @@ private void walk() {
 	tapX = 0;
 	tapY = 0;
 	
+	int parts = (int) Math.ceil(pace / speed);
+	for(int i = 0; i < parts; i++) {
+		walkStep(stepX / parts, stepY / parts);
+	}
+}
+
+private void walkStep(double stepX, double stepY) {
 	if(stepX != 0 && !walkX(stepX) && stepY == 0) {
 		int side = findOpening((int)(x + stepX), this.getY(), 0, 1);
 		walkY(side * Math.abs(stepX));
