@@ -24,7 +24,7 @@ public class Enemy6 extends Ghost {
 	private int wait = 60 + Game.rand.nextInt(WAIT_TICKS);
 
 	public Enemy6(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, 3, 2, 2, 0, 464, 16, 464, 32, 464);
+		super(x, y, height, width, 18, 2, 2, 0, 464, 16, 464, 32, 464);
 		pitch = 1.15;
 	}
 

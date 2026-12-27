@@ -26,7 +26,7 @@ public class Player extends Entity {
 	public boolean running = false;
 	
 	public double life = 100, maxlife = 100;
-	public  int ammo = 0, maxammo = 60;
+	public  int ammo = 0, maxammo = 80;
 	
 	private int frames = 0,maxFrames = 5, index = 0,maxIndex = 3;
 	private boolean moved = false;
@@ -42,7 +42,7 @@ public class Player extends Entity {
 	
 	private static final Color RELOAD_BORDER = new Color(28, 8, 38);
 	private static final Color RELOAD = new Color(255, 214, 110);
-	private static final int AMMO_PACK = 10;
+	private static final int AMMO_PACK = 15;
 	private static final int PACK_RETURN_TICKS = 480;
 	private static final double WAVE_SPREAD = 0.35;
 	private static final int CLAW_GAP = 4;
@@ -50,6 +50,11 @@ public class Player extends Entity {
 	private static final int CORNER_REACH = 5;
 	private static final double STICK_AXIS = 0.38;
 	private static final double RUN_BOOST = 1.45;
+	private static final int BASH_REACH = 10;
+	private static final int BASH_PUSH = 24;
+	private static final int BASH_COOLDOWN = 50;
+	private static final int BASH_TICKS = 8;
+	private static final int BASH_LUNGE = 5;
 	
 	private final int[] clips = new int[Gun.values().length];
 	private Gun reloading;
@@ -58,6 +63,8 @@ public class Player extends Entity {
 	private int packX = -1, packY = -1;
 	private int emptyTicks = 0;
 	private int burnWait = 0;
+	private int bashTicks = 0;
+	private boolean warnedNoAmmo = false;
 	
 	public boolean Shoot = false, MouseShoot = false;
 	public boolean shootHeld = false, mouseHeld = false;
@@ -111,6 +118,9 @@ public void tick() {
 		
 	this.checkWeaponC();
 	
+	if(bashTicks > 0) {
+		bashTicks--;
+	}
 	tickReload();
 	if(cooldown > 0) {
 		cooldown--;
@@ -275,6 +285,10 @@ private void fire(int px, int py, boolean atMouse) {
 	if(gun == null || Game.getEnding() != null || reloading != null) {
 		return;
 	}
+	if(ammo < gun.cost) {
+		bash();
+		return;
+	}
 	if(getLoaded(gun) == 0) {
 		Sound.play(Sfx.EMPTY_CLIP);
 		return;
@@ -308,6 +322,31 @@ private void fire(int px, int py, boolean atMouse) {
 	}else {
 		addShot(gun, startX, startY, dx, dy);
 	}
+}
+
+private void bash() {
+	cooldown = BASH_COOLDOWN;
+	bashTicks = BASH_TICKS;
+	if(!warnedNoAmmo) {
+		warnedNoAmmo = true;
+		Game.showMessage("No ammo - Hit up close!");
+	}
+	Ghost target = null;
+	double nearest = BASH_REACH;
+	for(Entity entity : Game.entities) {
+		if(entity instanceof Ghost && !((Ghost) entity).isHidden() && ((Ghost) entity).playerGap() <= nearest) {
+			target = (Ghost) entity;
+			nearest = target.playerGap();
+		}
+	}
+	if(target == null) {
+		Sound.play(Sfx.EMPTY_CLIP);
+		return;
+	}
+	double angle = target.playerAngle() + Math.PI;
+	dir = Math.cos(angle) >= 0 ? right_dir : left_dir;
+	target.hurt(Gun.PURPLE.damageAt(1));
+	target.push(Math.cos(angle), Math.sin(angle), BASH_PUSH);
 }
 
 private void addShot(Gun gun, double x, double y, double dx, double dy) {
@@ -420,7 +459,7 @@ private void checkWeaponC() {
 }
 
 public void render(Graphics g) {
-	int GunDistanceX = 10;
+	int GunDistanceX = bashTicks > 0 ? 10 + BASH_LUNGE : 10;
 	int GunDistanceY = 2;
 	int px = this.getX() - Camera.x;
 	int py = this.getY() - Camera.y;

@@ -15,7 +15,7 @@ public class Enemy7 extends Ghost {
 	private static final int SIGHT = 100;
 	private static final int SHOCK_START = 34;
 	private static final int SHOCK_RADIUS = 34;
-	private static final int SHOCK_DAMAGE = 7;
+	private static final int SHOCK_DAMAGE = 5;
 	private static final int CHARGE_TICKS = 40;
 	private static final int FLASH_TICKS = 14;
 	private static final int WAIT_TICKS = 120;
@@ -30,7 +30,7 @@ public class Enemy7 extends Ghost {
 	private int wait = 0;
 
 	public Enemy7(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, 5, 5, 3, 0, 544, 16, 544, 32, 544);
+		super(x, y, height, width, 22, 4, 3, 0, 544, 16, 544, 32, 544);
 		pitch = 0.95;
 	}
 

@@ -17,7 +17,7 @@ public class Enemy5 extends Ghost {
 	private double fireX = x, fireY = y;
 
 	public Enemy5(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, 6, 4, 3, 0, 400, 16, 400, 32, 400);
+		super(x, y, height, width, 24, 3, 3, 0, 400, 16, 400, 32, 400);
 		pitch = 0.75;
 	}
 

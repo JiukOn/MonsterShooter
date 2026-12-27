@@ -18,9 +18,10 @@ public abstract class Ghost extends Entity {
 
 	private static final int DAMAGE_TICKS = 10;
 	private static final int BURN_INTERVAL = 20;
+	private static final int BURN_DAMAGE = 2;
 	private static final int PUSH_SPEED = 2;
 	private static final int RECOIL = 16;
-	private static final int STRIKE_REST = 40;
+	private static final int STRIKE_REST = 60;
 	private static final int FRAME_TICKS = 10;
 	private static final Color FLAME = new Color(255, 142, 40);
 	private static final Color FLAME_CORE = new Color(255, 230, 120);
@@ -185,6 +186,12 @@ public abstract class Ghost extends Entity {
 		return Math.hypot(Game.player.x + 8 - centerX(), Game.player.y + 8 - centerY());
 	}
 
+	protected double playerGap() {
+		double gapX = Math.max(x + maskx - Game.player.x - 16, Game.player.x - x - maskx - maskw);
+		double gapY = Math.max(y + masky - Game.player.y - 16, Game.player.y - y - masky - maskh);
+		return Math.hypot(Math.max(0, gapX), Math.max(0, gapY));
+	}
+
 	protected double playerAngle() {
 		return Math.atan2(Game.player.y + 8 - centerY(), Game.player.x + 8 - centerX());
 	}
@@ -266,7 +273,7 @@ public abstract class Ghost extends Entity {
 		if(burnTicks > 0) {
 			burnTicks--;
 			if(burnTicks % BURN_INTERVAL == 0) {
-				hurt(1);
+				hurt(BURN_DAMAGE);
 			}
 		}
 		if(pushTicks > 0) {

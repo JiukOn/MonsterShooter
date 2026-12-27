@@ -8,7 +8,7 @@ import com.jiukon.main.Game;
 public class Enemy1 extends Ghost {
 
 	public Enemy1(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, 2, 3, 1, 32, 32, 48, 32, 32, 64);
+		super(x, y, height, width, 18, 2, 1, 32, 32, 48, 32, 32, 64);
 	}
 
 	@Override

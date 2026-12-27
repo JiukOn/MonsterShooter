@@ -14,7 +14,7 @@ import com.jiukon.world.World;
 public class Enemy3 extends Ghost {
 
 	public static final int SIZE = 48;
-	private static final int MAX_LIFE = 175;
+	private static final int MAX_LIFE = 460;
 	private static final double SPEED = 0.36;
 	private static final double FURY_SPEED = 0.44;
 	private static final int TILES = SIZE / World.TILES_SIZE;
@@ -114,12 +114,6 @@ public class Enemy3 extends Ghost {
 	public boolean isCollidingwithPlayer() {
 		boolean touchingBody = super.isCollidingwithPlayer();
 		return attack == null ? touchingBody : attack.touchesPlayer(touchingBody);
-	}
-
-	private double playerGap() {
-		double gapX = Math.max(x + maskx - Game.player.x - 16, Game.player.x - x - maskx - maskw);
-		double gapY = Math.max(y + masky - Game.player.y - 16, Game.player.y - y - masky - maskh);
-		return Math.hypot(Math.max(0, gapX), Math.max(0, gapY));
 	}
 
 	BufferedImage teeth() {

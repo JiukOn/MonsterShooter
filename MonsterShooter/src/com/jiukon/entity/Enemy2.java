@@ -12,7 +12,7 @@ import com.jiukon.world.Camera;
 
 public class Enemy2 extends Ghost {
 
-	private static final int DASH_DAMAGE = 5;
+	private static final int DASH_DAMAGE = 4;
 	private static final int SIGHT = 85;
 	private static final int WINDUP_TICKS = 34;
 	private static final int AIM_LOCK = 10;
@@ -29,7 +29,7 @@ public class Enemy2 extends Ghost {
 	private double angle;
 
 	public Enemy2(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, 4, 3, 2, 32, 112, 48, 112, 0, 128);
+		super(x, y, height, width, 20, 2, 2, 32, 112, 48, 112, 0, 128);
 		pitch = 0.85;
 	}
 

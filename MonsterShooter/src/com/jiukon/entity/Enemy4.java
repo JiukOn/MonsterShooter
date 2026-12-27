@@ -18,7 +18,7 @@ public class Enemy4 extends Ghost {
 	private double phase = Game.rand.nextDouble() * Math.PI * 2;
 
 	public Enemy4(int x, int y, int height, int width, BufferedImage sprite) {
-		super(x, y, height, width, 1, 2, 1, 48, 160, 0, 176, 16, 176);
+		super(x, y, height, width, 18, 2, 1, 48, 160, 0, 176, 16, 176);
 		pitch = 1.35;
 	}
 
