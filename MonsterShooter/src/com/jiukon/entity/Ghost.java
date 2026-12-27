@@ -47,7 +47,7 @@ public abstract class Ghost extends Entity {
 
 	public Ghost(int x, int y, int height, int width, int life, int damage, int points, int... spriteAt) {
 		super(x, y, height, width, null);
-		this.life = Lap.life(life);
+		this.life = life;
 		this.damage = damage;
 		this.points = points;
 		this.sprites = new BufferedImage[3];
