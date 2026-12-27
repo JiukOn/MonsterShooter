@@ -34,6 +34,8 @@ public class World {
 	public static Tile[] tiles;
 	public static int WIDTH, HEIGHT;
 	public static final int TILES_SIZE = 16;
+	private static final double LIFE_RECOVERY = 0.2;
+	private static final int MIN_AMMO_RECOVERY = 16;
 
 	protected World() {
 	}
@@ -226,8 +228,12 @@ public class World {
 	}
 	
 	public static void nextLevel(String level) {
-		int life = (int) Math.ceil((Game.player.life + Game.player.maxlife) / 2);
-		restartLevel(level, life, Game.player.maxammo, Game.player.inventory);
+		Player player = Game.player;
+		int life = (int) Math.ceil(player.life + (player.maxlife - player.life) * LIFE_RECOVERY);
+		Gun gun = player.inventory.getEquipped();
+		int clip = gun == null ? 0 : gun.clipSize * gun.cost;
+		int ammo = Math.min(player.maxammo, player.ammo + Math.max(MIN_AMMO_RECOVERY, clip));
+		restartLevel(level, life, ammo, player.inventory);
 	}
 	
 	public static void restartLevel(String level) {
