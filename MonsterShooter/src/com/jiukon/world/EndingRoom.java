@@ -71,6 +71,7 @@ public class EndingRoom extends World {
 	private int creditsTicks = 0;
 
 	public EndingRoom() {
+		super(Group.PURPLE.theme.wall);
 		WIDTH = Game.Width / TILES_SIZE;
 		HEIGHT = FIRST_GROUP_ROW + Group.values().length * GROUP_HEIGHT + ENTRANCE_ROWS + 1;
 		tiles = new Tile[WIDTH * HEIGHT];

@@ -37,12 +37,15 @@ public class World {
 	private static final double LIFE_RECOVERY = 0.2;
 	private static final int AMMO_RECOVERY = 16;
 
-	private BufferedImage outerWall;
+	private final BufferedImage outerWall;
 
-	protected World() {
+	protected World(BufferedImage outerWall) {
+		this.outerWall = outerWall;
 	}
 
 	public World(String path) {
+		Theme theme = Theme.of(Game.CUR_LEVEL);
+		outerWall = theme.wall;
 		try {
 			BufferedImage map = ImageIO.read(getClass().getResource(path));
 			// Calcular os pixels do mapa
@@ -52,8 +55,6 @@ public class World {
 			tiles = new Tile[map.getWidth() * map.getHeight()];
 
 			Enemy3 boss = null;
-			Theme theme = Theme.of(Game.CUR_LEVEL);
-			outerWall = theme.wall;
 
 			map.getRGB(0, 0, map.getWidth(), map.getHeight(), pixels, 0, map.getWidth());
 
