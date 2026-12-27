@@ -131,7 +131,8 @@ class Mixer {
 			musicFade = approach(musicFade, musicGoal);
 			quiet = approach(quiet, quietGoal);
 			double left = 0;
-			for(Voice voice : voices) {
+			for(int v = 0; v < voices.size(); v++) {
+				Voice voice = voices.get(v);
 				left += voice.next() * voice.sfx.volume * (voice.sfx.isImportant() ? 1 : quiet);
 			}
 			left *= effectsVolume;

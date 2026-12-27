@@ -25,7 +25,6 @@ import com.jiukon.entity.Inventory;
 import com.jiukon.entity.Life;
 import com.jiukon.entity.Player;
 import com.jiukon.entity.Weapon;
-import com.jiukon.graficos.Spritesheet;
 import com.jiukon.graficos.UI;
 import com.jiukon.main.Game;
 
@@ -247,7 +246,6 @@ public class World {
 		Game.shoots = new ArrayList<BShoot>();
 		Game.enemyShots = new ArrayList<EnemyShot>();
 		Game.fires = new ArrayList<Fire>();
-		Game.spritesheet = new Spritesheet("/SpriteSheet.png");
 		Player oldPlayer = Game.player;
 		Game.player= new Player (0,0,16,16,Game.spritesheet.getSprite(0,16,16,16));
 		Game.player.takeControls(oldPlayer);

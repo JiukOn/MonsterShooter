@@ -16,6 +16,7 @@ public class CrtScreen {
 	private static final double VIGNETTE = 0.34;
 	private static final int CORNER = 34;
 	private static final int PHASES = 16;
+	private static final int BANDS = 16;
 
 	private final int width;
 	private final int height;
@@ -40,6 +41,31 @@ public class CrtScreen {
 	private boolean started = false;
 	private final int[] pixels;
 	private final BufferedImage output;
+	private final int[] glowLeft;
+	private final int[] glowRight;
+	private final int[] glowPart;
+	private final int[] maskRed;
+	private final int[] maskGreen;
+	private final int[] maskBlue;
+	private final Band[] bands = new Band[BANDS];
+
+	private class Band {
+
+		private final int first;
+		private final int last;
+		private final int[] glow = new int[lowWidth];
+		private final int[] a = new int[width];
+		private final int[] b = new int[width];
+		private final int[] c = new int[width];
+		private final int[] d = new int[width];
+		private final int[] partX = new int[width];
+		private final int[] partY = new int[width];
+
+		Band(int index) {
+			first = height * index / BANDS;
+			last = height * (index + 1) / BANDS;
+		}
+	}
 
 	public CrtScreen(int lowWidth, int lowHeight, int scale) {
 		this.lowWidth = lowWidth;
@@ -64,6 +90,17 @@ public class CrtScreen {
 
 		buildScanlines();
 		buildCurve();
+
+		glowLeft = new int[width];
+		glowRight = new int[width];
+		glowPart = new int[width];
+		buildGlow();
+		maskRed = buildMask(0);
+		maskGreen = buildMask(1);
+		maskBlue = buildMask(2);
+		for(int i = 0; i < BANDS; i++) {
+			bands[i] = new Band(i);
+		}
 	}
 
 	public BufferedImage apply(BufferedImage image) {
@@ -73,24 +110,36 @@ public class CrtScreen {
 				low[y * lowWidth + x] = frame[(y * scale + 1) * width + x * scale + 1] & 0xffffff;
 			}
 		}
-		blur(low, lowBlur, lowWidth, lowHeight, 1, lowWidth);
-		blur(lowBlur, low, lowHeight, lowWidth, lowWidth, 1);
-		IntStream.range(0, height).parallel().forEach(y -> updateLit(frame, y));
+		for(int y = 0; y < lowHeight; y++) {
+			blurAcross(y * lowWidth);
+		}
+		for(int y = 0; y < lowHeight; y++) {
+			blurDown(y);
+		}
+		IntStream.range(0, BANDS).parallel().forEach(i -> {
+			for(int y = bands[i].first; y < bands[i].last; y++) {
+				updateLit(frame, y, bands[i]);
+			}
+		});
 		started = true;
 		System.arraycopy(low, 0, lastLow, 0, low.length);
 		for(int y = 0; y < height; y++) {
 			rowChanged[y] = hasChange(firstRow[y], lastRow[y]);
 		}
-		IntStream.range(0, height).parallel().forEach(this::screenRow);
+		IntStream.range(0, BANDS).parallel().forEach(i -> {
+			for(int y = bands[i].first; y < bands[i].last; y++) {
+				screenRow(y, bands[i]);
+			}
+		});
 		return output;
 	}
 
-	private void updateLit(int[] frame, int y) {
+	private void updateLit(int[] frame, int y, Band band) {
 		int row = y * width;
 		litChanged[y] = !started || differs(frame, lastFrame, row, width) || differs(low, lastLow, lowRowAt(y) * lowWidth, lowWidth * 2);
 		if(litChanged[y]) {
 			System.arraycopy(frame, row, lastFrame, row, width);
-			glowRow(frame, y);
+			glowRow(frame, y, band);
 		}
 	}
 
@@ -179,78 +228,120 @@ public class CrtScreen {
 		}
 	}
 
-	private void glowRow(int[] frame, int y) {
-		int glow = (int) (GLOW * 256);
+	private void buildGlow() {
 		int half = scale / 2;
 		int step = 256 / scale;
-		int lowY = lowRowAt(y);
-		int fy = (int) clamp((y - half - lowY * scale) * step + step / 2, 0, 256);
-		int lowRow = lowY * lowWidth;
-		int row = y * width;
-		int left = mix(low[lowRow], low[lowRow + lowWidth], fy);
-		for(int x = 0; x < half; x++) {
-			lit[row + x] = mix(frame[row + x], left, glow);
-		}
-		for(int lowX = 0; lowX < lowWidth; lowX++) {
-			int next = lowRow + Math.min(lowX + 1, lowWidth - 1);
-			int right = mix(low[next], low[next + lowWidth], fy);
-			for(int k = 0; k < scale; k++) {
-				int x = lowX * scale + half + k;
-				if(x < width) {
-					lit[row + x] = mix(frame[row + x], mix(left, right, k * step + step / 2), glow);
-				}
-			}
-			left = right;
+		for(int x = 0; x < width; x++) {
+			int lowX = Math.max(0, x - half) / scale;
+			glowLeft[x] = lowX;
+			glowRight[x] = x < half ? 0 : Math.min(lowX + 1, lowWidth - 1);
+			glowPart[x] = x < half ? 0 : (x - half) % scale * step + step / 2;
 		}
 	}
 
-	private void screenRow(int y) {
+	private int[] buildMask(int stripe) {
+		int[] mask = new int[width];
+		for(int x = 0; x < width; x++) {
+			mask[x] = x % 3 == stripe ? 256 : dim;
+		}
+		return mask;
+	}
+
+	private void glowRow(int[] frame, int y, Band band) {
+		int step = 256 / scale;
+		int lowY = lowRowAt(y);
+		int fy = (int) clamp((y - scale / 2 - lowY * scale) * step + step / 2, 0, 256);
+		int[] glow = band.glow;
+		mixRow(low, lowY * lowWidth, low, (lowY + 1) * lowWidth, fy, glow, 0, lowWidth);
+		int[] left = band.a;
+		int[] right = band.b;
+		for(int x = 0; x < width; x++) {
+			left[x] = glow[glowLeft[x]];
+			right[x] = glow[glowRight[x]];
+		}
+		mixRow(left, right, glowPart, left, width);
+		mixRow(frame, y * width, left, 0, (int) (GLOW * 256), lit, y * width, width);
+	}
+
+	private void screenRow(int y, Band band) {
 		if(!rowChanged[y]) {
 			return;
 		}
-		int stripe = 0;
-		for(int i = y * width, end = i + width; i < end; i++) {
-			int weight = weights[i];
-			int shade = weight >>> 20;
-			if(shade == 0) {
-				pixels[i] = 0;
-			}else {
-				int s = source[i];
-				int top = mix(lit[s], lit[s + 1], weight & 255);
-				int bottom = mix(lit[s + width], lit[s + width + 1], weight & 255);
-				int color = mix(top, bottom, weight >> 8 & 255);
-				int r = color >> 16 & 255;
-				int g = color >> 8 & 255;
-				int b = color & 255;
-				int light = scanline[(weight >> 16 & 15) << 8 | (r * 2 + g * 5 + b) >> 3] * shade >> 8;
-				int dark = light * dim;
-				light <<= 8;
-				r = Math.min(255, r * (stripe == 0 ? light : dark) >> 16);
-				g = Math.min(255, g * (stripe == 1 ? light : dark) >> 16);
-				b = Math.min(255, b * (stripe == 2 ? light : dark) >> 16);
-				pixels[i] = r << 16 | g << 8 | b;
-			}
-			if(++stripe == 3) {
-				stripe = 0;
-			}
+		int[] a = band.a;
+		int[] b = band.b;
+		int[] c = band.c;
+		int[] d = band.d;
+		int[] partX = band.partX;
+		int[] partY = band.partY;
+		int row = y * width;
+		for(int x = 0; x < width; x++) {
+			int s = source[row + x];
+			int weight = weights[row + x];
+			a[x] = lit[s];
+			b[x] = lit[s + 1];
+			c[x] = lit[s + width];
+			d[x] = lit[s + width + 1];
+			partX[x] = weight & 255;
+			partY[x] = weight >> 8 & 255;
+		}
+		mixRow(a, b, partX, a, width);
+		mixRow(c, d, partX, c, width);
+		mixRow(a, c, partY, a, width);
+		int[] light = b;
+		for(int x = 0; x < width; x++) {
+			int color = a[x];
+			int weight = weights[row + x];
+			int bright = (color >> 16 & 255) * 2 + (color >> 8 & 255) * 5 + (color & 255) >> 3;
+			light[x] = scanline[(weight >> 16 & 15) << 8 | bright] * (weight >>> 20) >> 8;
+		}
+		for(int x = 0; x < width; x++) {
+			int color = a[x];
+			int r = Math.min(255, (color >> 16 & 255) * (light[x] * maskRed[x]) >> 16);
+			int g = Math.min(255, (color >> 8 & 255) * (light[x] * maskGreen[x]) >> 16);
+			int blue = Math.min(255, (color & 255) * (light[x] * maskBlue[x]) >> 16);
+			pixels[row + x] = r << 16 | g << 8 | blue;
 		}
 	}
 
-	private static void blur(int[] from, int[] to, int length, int lines, int step, int stride) {
-		for(int line = 0; line < lines; line++) {
-			int base = line * stride;
-			for(int i = 0; i < length; i++) {
-				int redBlue = 0;
-				int green = 0;
-				for(int k = -2; k <= 2; k++) {
-					int color = from[base + Math.max(0, Math.min(length - 1, i + k)) * step];
-					int weight = k == 0 ? 6 : Math.abs(k) == 1 ? 4 : 1;
-					redBlue += (color & 0xff00ff) * weight;
-					green += (color >> 8 & 0xff) * weight;
-				}
-				to[base + i * step] = redBlue >>> 4 & 0xff00ff | green >>> 4 << 8;
-			}
+	private static void mixRow(int[] a, int fromA, int[] b, int fromB, int amount, int[] to, int start, int length) {
+		for(int i = 0; i < length; i++) {
+			to[start + i] = mix(a[fromA + i], b[fromB + i], amount);
 		}
+	}
+
+	private static void mixRow(int[] a, int[] b, int[] amount, int[] to, int length) {
+		for(int i = 0; i < length; i++) {
+			to[i] = mix(a[i], b[i], amount[i]);
+		}
+	}
+
+	private void blurAcross(int row) {
+		int last = lowWidth - 1;
+		for(int x = 2; x < last - 1; x++) {
+			int i = row + x;
+			lowBlur[i] = blend(low[i - 2], low[i - 1], low[i], low[i + 1], low[i + 2]);
+		}
+		for(int x : new int[] {0, 1, last - 1, last}) {
+			lowBlur[row + x] = blend(low[row + Math.max(0, x - 2)], low[row + Math.max(0, x - 1)], low[row + x],
+					low[row + Math.min(last, x + 1)], low[row + Math.min(last, x + 2)]);
+		}
+	}
+
+	private void blurDown(int y) {
+		int row = y * lowWidth;
+		int above2 = Math.max(0, y - 2) * lowWidth;
+		int above = Math.max(0, y - 1) * lowWidth;
+		int below = Math.min(lowHeight - 1, y + 1) * lowWidth;
+		int below2 = Math.min(lowHeight - 1, y + 2) * lowWidth;
+		for(int x = 0; x < lowWidth; x++) {
+			low[row + x] = blend(lowBlur[above2 + x], lowBlur[above + x], lowBlur[row + x], lowBlur[below + x], lowBlur[below2 + x]);
+		}
+	}
+
+	private static int blend(int a, int b, int c, int d, int e) {
+		int redBlue = (a & 0xff00ff) + (e & 0xff00ff) + ((b & 0xff00ff) + (d & 0xff00ff)) * 4 + (c & 0xff00ff) * 6;
+		int green = (a >> 8 & 0xff) + (e >> 8 & 0xff) + ((b >> 8 & 0xff) + (d >> 8 & 0xff)) * 4 + (c >> 8 & 0xff) * 6;
+		return redBlue >>> 4 & 0xff00ff | green >>> 4 << 8;
 	}
 
 	private static int mix(int a, int b, int amount) {
