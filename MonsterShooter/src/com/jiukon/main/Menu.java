@@ -37,7 +37,7 @@ public class Menu {
 	private static final String EFFECTS = "Effects";
 	
 	private enum Screen {
-		MAIN(324, NEW_GAME, LOAD_GAME, CONTROLS, SOUND, EXIT),
+		MAIN(340, NEW_GAME, LOAD_GAME, CONTROLS, SOUND, EXIT),
 		PAUSE(270, CONTINUE, SAVE_GAME, LOAD_GAME, CONTROLS, SOUND, MAIN_MENU),
 		GAME_OVER(440, TRY_AGAIN, MAIN_MENU),
 		CONTROLS_LIST(560, BACK),
@@ -58,13 +58,17 @@ public class Menu {
 	private static final Color BACKGROUND = new Color(20, 10, 39);
 	private static final Color BACKGROUND_OVER_GAME = new Color(20, 10, 39, 225);
 	private static final Color OPTION = new Color(142, 58, 210);
-	private static final Color OPTION_LOCKED = new Color(66, 34, 98);
+	private static final Color OPTION_LOCKED = new Color(100, 64, 136);
 	private static final Color[] TITLE = {new Color(158, 66, 226), new Color(128, 40, 194), new Color(98, 22, 158)};
 	
 	private static final int CENTER = Game.Width * Game.Scale / 2;
 	private static final int SCREEN_HEIGHT = Game.Height * Game.Scale;
 	private static final int SPRITE_SIZE = 16 * Game.Scale;
-	private static final int COLUMN_GAP = 40;
+	private static final int COLUMN_GAP = 32;
+	private static final int TITLE_LINE = 140;
+	private static final float TITLE_SIZE = 76f;
+	private static final float KEYS_SIZE = 34f;
+	private static final int KEYS_LINE = 206;
 	private static final int OPTION_STEP = 50;
 	private static final int OPTION_REACH = 200;
 	private static final int NOTICE_LINE = 574;
@@ -74,6 +78,8 @@ public class Menu {
 	private static final int NOTICE_TICKS = 120;
 	private static final int CLICK_DELAY = 45;
 	private static final int SWAY_TICKS = 30;
+	private static final String VOLUME_HELP = "Left / Right arrows to change";
+	private static final BufferedImage HERO = outlined(Game.spritesheet.getSprite(0, 16, 16, 16), KEY);
 	
 	public int currentOption = 0;
 	public boolean up,down, left,right, enter, back;
@@ -311,28 +317,30 @@ public class Menu {
 	 String footer = "";
 	 switch(screen) {
 	 case MAIN:
-		 drawTrio(g, 104, Game.spritesheet.getSprite(0, 16, 16, 16));
-		 drawTitle(g, "Monster Shoter", 256, 76f);
-		 footer = UI.maxPoints > 0 ? "Record: " + UI.maxPoints : "";
+		 drawTrio(g, 76, HERO);
+		 drawTitle(g, "Monster Shoter", 228, TITLE_SIZE);
+		 if(UI.maxPoints > 0) {
+			 drawLine(g, "Record: " + UI.maxPoints, 278, KEY);
+		 }
 		 break;
 	 case PAUSE:
-		 drawTitle(g, "Paused", 150, 76f);
+		 drawTitle(g, "Paused", TITLE_LINE, TITLE_SIZE);
 		 drawLine(g, (Game.bossWins > 0 ? "Lap " + (Game.bossWins + 1) + " - " : "") + Game.levelName() + " - Score " + UI.Points, 212, KEY);
 		 break;
 	 case GAME_OVER:
 		 drawTrio(g, 104, Entity.ENEMY1_EN);
-		 drawTitle(g, "Game Over", 256, 76f);
+		 drawTitle(g, "Game Over", 256, TITLE_SIZE);
 		 drawLine(g, "Score: " + UI.Points, 316, TEXT);
 		 drawLine(g, newRecord ? "New record!" : "Record: " + UI.maxPoints, 356, KEY);
 		 break;
 	 case CONTROLS_LIST:
-		 drawTitle(g, "Controls", 140, 60f);
-		 g.setFont(Game.textFont.deriveFont(34f));
-		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, 200, 42);
+		 drawTitle(g, "Controls", TITLE_LINE, TITLE_SIZE);
+		 g.setFont(Game.textFont.deriveFont(KEYS_SIZE));
+		 drawColumns(g, CONTROL_KEYS, CENTER - columnsWidth(g, CONTROL_KEYS) / 2, KEYS_LINE, lineStep(g) + 4);
 		 break;
 	 case SOUND_LIST:
-		 drawTitle(g, "Sound", 170, 76f);
-		 footer = "Left / Right to change";
+		 drawTitle(g, "Sound", TITLE_LINE, TITLE_SIZE);
+		 footer = VOLUME_HELP;
 		 break;
 	 }
 	 
@@ -378,12 +386,34 @@ public class Menu {
  private void drawTrio(Graphics g, int y, BufferedImage middle) {
 	 int sway = openTicks / SWAY_TICKS % 2 * Game.Scale;
 	 drawSprite(g, Entity.ENEMY1_EN, CENTER - SPRITE_SIZE * 2, y + sway);
-	 drawSprite(g, middle, CENTER - SPRITE_SIZE / 2, y + Game.Scale - sway);
+	 int border = (middle.getWidth() - Entity.ENEMY1_EN.getWidth()) / 2 * Game.Scale;
+	 int size = SPRITE_SIZE + border * 2;
+	 g.drawImage(middle, CENTER - size / 2, y + Game.Scale - sway - border, size, size, null);
 	 drawSprite(g, Entity.ENEMY1_EN, CENTER + SPRITE_SIZE, y + sway);
  }
  
  private static void drawSprite(Graphics g, BufferedImage sprite, int x, int y) {
 	 g.drawImage(sprite, x, y, SPRITE_SIZE, SPRITE_SIZE, null);
+ }
+ 
+ private static BufferedImage outlined(BufferedImage sprite, Color color) {
+	 int width = sprite.getWidth();
+	 int height = sprite.getHeight();
+	 BufferedImage result = new BufferedImage(width + 2, height + 2, BufferedImage.TYPE_INT_ARGB);
+	 for(int x = -1; x <= width; x++) {
+		 for(int y = -1; y <= height; y++) {
+			 if(isSolid(sprite, x, y)) {
+				 result.setRGB(x + 1, y + 1, sprite.getRGB(x, y));
+			 }else if(isSolid(sprite, x - 1, y) || isSolid(sprite, x + 1, y) || isSolid(sprite, x, y - 1) || isSolid(sprite, x, y + 1)) {
+				 result.setRGB(x + 1, y + 1, color.getRGB());
+			 }
+		 }
+	 }
+	 return result;
+ }
+ 
+ private static boolean isSolid(BufferedImage sprite, int x, int y) {
+	 return x >= 0 && y >= 0 && x < sprite.getWidth() && y < sprite.getHeight() && sprite.getRGB(x, y) >>> 24 != 0;
  }
  
  public static void drawTitle(Graphics g, String text, int y, float size) {
@@ -407,56 +437,76 @@ public class Menu {
  }
  
  public static int columnsWidth(Graphics g, String[][] rows) {
-	 return columnWidth(g, rows, 0) + COLUMN_GAP + columnWidth(g, rows, 1);
+	 return keysWidth(g, rows) + COLUMN_GAP + actionsWidth(g, rows);
  }
  
- private static int columnWidth(Graphics g, String[][] rows, int column) {
+ private static int keysWidth(Graphics g, String[][] rows) {
 	 int width = 0;
 	 for(String[] row : rows) {
-		 width = Math.max(width, textWidth(g, row[column]));
+		 width = Math.max(width, keyWidth(g, row[0]));
 	 }
 	 return width;
  }
  
+ private static int actionsWidth(Graphics g, String[][] rows) {
+	 int width = 0;
+	 for(String[] row : rows) {
+		 width = Math.max(width, textWidth(g, row[1]));
+	 }
+	 return width;
+ }
+ 
+ private static int keyWidth(Graphics g, String key) {
+	 return PixelFont.width(key.toUpperCase()) * keyScale(g);
+ }
+ 
+ private static int keyScale(Graphics g) {
+	 return Math.max(1, Math.round(g.getFont().getSize2D() * 0.58f / 6));
+ }
+ 
+ public static int lineStep(Graphics g) {
+	 return Math.round(g.getFont().getSize2D() * 1.1f);
+ }
+ 
  public static void drawColumns(Graphics g, String[][] rows, int x, int y, int step) {
-	 int middle = x + columnWidth(g, rows, 0);
+	 int middle = x + keysWidth(g, rows);
 	 for(int i = 0; i < rows.length; i++) {
-		 g.setColor(KEY);
-		 drawText(g, rows[i][0], middle - textWidth(g, rows[i][0]), y + i * step);
+		 drawKey(g, rows[i][0], middle - keyWidth(g, rows[i][0]), y + i * step);
 		 g.setColor(TEXT);
 		 drawText(g, rows[i][1], middle + COLUMN_GAP, y + i * step);
 	 }
+ }
+ 
+ private static void drawKey(Graphics g, String key, int x, int y) {
+	 int scale = keyScale(g);
+	 Graphics2D pen = (Graphics2D) g.create();
+	 pen.translate(x, y - 6 * scale);
+	 pen.scale(scale, scale);
+	 PixelFont.draw(pen, key.toUpperCase(), 0, 0, KEY);
+	 pen.dispose();
  }
  
  public static void drawCentered(Graphics g, String text, int y) {
 	 drawText(g, text, (Game.Width *Game.Scale - textWidth(g, text)) / 2, y);
  }
  
- private static int digitScale(Graphics g) {
-	 return Math.max(1, Math.round(g.getFont().getSize2D() * 0.7f / 6));
+ private static int charWidth(Graphics g, char c) {
+	 int width = g.getFontMetrics().charWidth(c);
+	 return c == ' ' ? width + Math.round(g.getFont().getSize2D() * 0.1f) : width;
  }
  
  public static int textWidth(Graphics g, String text) {
 	 int width = 0;
 	 for(char c : text.toCharArray()) {
-		 width += Character.isDigit(c) ? (PixelFont.width("" + c) + 1) * digitScale(g) : g.getFontMetrics().charWidth(c);
+		 width += charWidth(g, c);
 	 }
 	 return width;
  }
  
  public static void drawText(Graphics g, String text, int x, int y) {
-	 int scale = digitScale(g);
 	 for(char c : text.toCharArray()) {
-		 if(Character.isDigit(c)) {
-			 Graphics2D digit = (Graphics2D) g.create();
-			 digit.translate(x, y - 6 * scale);
-			 digit.scale(scale, scale);
-			 PixelFont.draw(digit, "" + c, 0, 0, g.getColor());
-			 digit.dispose();
-		 }else {
-			 g.drawString("" + c, x, y);
-		 }
-		 x += textWidth(g, "" + c);
+		 g.drawString("" + c, x, y);
+		 x += charWidth(g, c);
 	 }
  }
  

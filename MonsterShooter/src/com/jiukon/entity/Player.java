@@ -429,7 +429,12 @@ public int getReserve(Gun gun) {
 
 private void updateCamera() {
 	Camera.x = Camera.clamp(this.getX() - (Game.Width/2),0, World.WIDTH*16 - Game.Width) ;
-	Camera.y = Camera.clamp(this.getY() - (Game.Height/2),0, World.HEIGHT*16 - Game.Height) ;
+	int bottom = World.HEIGHT*16 - Game.Height;
+	if(Game.getEnding() != null) {
+		Camera.y = Camera.clamp(this.getY() - (Game.Height/2), 0, bottom);
+	}else {
+		Camera.y = Camera.clamp(this.getY() - (Game.Height/2) + Camera.HUD_SHIFT, -Camera.HUD_TOP, bottom + Camera.HUD_BOTTOM);
+	}
 }
 
 private void checkLifeC() {

@@ -37,6 +37,8 @@ public class World {
 	private static final double LIFE_RECOVERY = 0.2;
 	private static final int AMMO_RECOVERY = 16;
 
+	private BufferedImage outerWall;
+
 	protected World() {
 	}
 
@@ -51,6 +53,7 @@ public class World {
 
 			Enemy3 boss = null;
 			Theme theme = Theme.of(Game.CUR_LEVEL);
+			outerWall = theme.wall;
 
 			map.getRGB(0, 0, map.getWidth(), map.getHeight(), pixels, 0, map.getWidth());
 
@@ -197,7 +200,11 @@ public class World {
 		for (int xx = xstart; xx <= xfinal; xx++) {
 			for (int yy = ystart; yy <= yfinal; yy++) {
 
-				if (xx < 0 || yy < 0 || xx >= WIDTH || yy >= HEIGHT) {
+				if (xx < 0 || xx >= WIDTH) {
+					continue;
+				}
+				if (yy < 0 || yy >= HEIGHT) {
+					renderBeyond(g, xx, yy);
 					continue;
 				}
 
@@ -205,6 +212,12 @@ public class World {
 				tile.render(g);
 			}
 		}
+	}
+	
+	private void renderBeyond(Graphics g, int xx, int yy) {
+		Tile edge = tiles[xx + (yy < 0 ? 0 : HEIGHT - 1) * WIDTH];
+		BufferedImage sprite = yy >= HEIGHT && edge instanceof TileWall ? outerWall : edge.sprite;
+		g.drawImage(sprite, xx * TILES_SIZE - Camera.x, yy * TILES_SIZE - Camera.y, null);
 	}
 	
 	public static Inventory inventoryAt(int level) {

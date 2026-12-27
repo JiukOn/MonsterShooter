@@ -71,13 +71,13 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
     private static final int SCREEN_WIDTH = Width * Scale;
     private static final int MESSAGE_LINE = 490;
     private static final int HINT_LINE = 62;
-    private static final int HINT_STEP = 34;
+    private static final float HINT_SIZE = 34f;
     private static final String[][] HINT = {
-    	{"WASD / Arrows","Move and grab a weapon"},
+    	{"WASD","Move"},
     	{"Shift","Run"},
-    	{"Hold click","Shoot"},
+    	{"Click","Shoot"},
     	{"R","Reload"},
-    	{"Q / E","Switch weapon"}
+    	{"Q / E","Weapon"}
     };
     private static String message = "";
     private static int messageTicks = 0;
@@ -312,6 +312,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		Menu.pause = false;
 		Menu.newRecord = false;
 		World.restartLevel("Map1.png");
+		showMessage("Find a weapon!");
 		gameStatus = "Run";
 	}
 	
@@ -358,7 +359,7 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 		 }
 		 
 		EndingRoom ending = getEnding();
-		if(ending == null) {
+		if(ending == null && gameStatus == "Run") {
 			ui.render(g);
 		}
 		g = screen.getGraphics();
@@ -405,11 +406,12 @@ public class Game extends Canvas implements Runnable, KeyListener, MouseListener
 			Menu.drawCentered(g, message, MESSAGE_LINE);
 		}
 		if(CUR_LEVEL == 1 && player.inventory.getEquipped() == null) {
-			g.setFont(textFont.deriveFont(30f));
+			g.setFont(textFont.deriveFont(HINT_SIZE));
+			int step = Menu.lineStep(g);
 			int width = Menu.columnsWidth(g, HINT);
 			int x = SCREEN_WIDTH - 60 - width;
-			renderBand(g, x, HINT_LINE, width, (HINT.length - 1) * HINT_STEP);
-			Menu.drawColumns(g, HINT, x, HINT_LINE, HINT_STEP);
+			renderBand(g, x, HINT_LINE, width, (HINT.length - 1) * step);
+			Menu.drawColumns(g, HINT, x, HINT_LINE, step);
 		}
 	}
 	

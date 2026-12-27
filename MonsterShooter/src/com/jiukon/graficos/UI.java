@@ -30,6 +30,8 @@ public class UI {
 	private static final Color SLOT_LOCKED = new Color(84, 40, 96);
 	private static final Color LEVEL = new Color(255, 214, 110);
 
+	private static final int PANEL_WIDTH = 72;
+	private static final int SCORE_ICON = 19;
 	private static final int SLOT_WIDTH = 18;
 	private static final int SLOT_HEIGHT = 18;
 	private static final int LOW_SHOTS = 10;
@@ -59,29 +61,34 @@ public class UI {
 	}
 
 	public void render(Graphics g) {
-		renderLife(g, 9, 6);
-		renderScore(g, 9, 18);
+		int width = panelWidth();
+		renderLife(g, 9, 6, width);
+		renderScore(g, 9, 18, width);
 		renderWeapon(g, 164, Game.Height - 30);
 		renderStamina(g, 9, Game.Height - 30);
 		renderInventory(g, 9, Game.Height - 24);
 	}
 
-	private void renderLife(Graphics g, int x, int y) {
+	private static int panelWidth() {
+		int goal = Lap.bossGoal();
+		return Math.max(PANEL_WIDTH, PixelFont.width(goal + "/" + goal) + SCORE_ICON);
+	}
+
+	private void renderLife(Graphics g, int x, int y, int width) {
 		g.setColor(BORDER);
-		g.fillRect(x, y, 72, 10);
+		g.fillRect(x, y, width, 10);
 		g.setColor(BACKGROUND);
-		g.fillRect(x + 1, y + 1, 70, 8);
+		g.fillRect(x + 1, y + 1, width - 2, 8);
 		g.setColor(LIFE);
-		g.fillRect(x + 1, y + 1, (int) ((Game.player.life / Game.player.maxlife) * 70), 8);
+		g.fillRect(x + 1, y + 1, (int) ((Game.player.life / Game.player.maxlife) * (width - 2)), 8);
 		PixelFont.draw(g, (int) Math.ceil(Math.max(0, Game.player.life)) + "/" + (int) Game.player.maxlife, x + 3, y + 2, Color.white);
 	}
 
-	private void renderScore(Graphics g, int x, int y) {
+	private void renderScore(Graphics g, int x, int y, int width) {
 		int points = Points;
 		int goal = Lap.bossGoal();
 		boolean ready = points >= goal;
 		String text = ready ? "" + points : points + "/" + goal;
-		int width = Math.max(72, PixelFont.width(text) + 19);
 		g.setColor(BACKGROUND);
 		g.fillRect(x, y, width, 12);
 		g.drawImage(ready ? bossOn : bossOff, x + 3, y + 2, null);
